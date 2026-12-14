@@ -110,7 +110,7 @@ npm run dev                  # http://localhost:3000
 
 ## 👤 Author
 
-**Sabeshkar S R**: Data Science undergraduate at SLIIT, building full-stack and AI projects.
+**Sabeshkar S R**
 
 ## 📄 License
 
