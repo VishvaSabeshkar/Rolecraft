@@ -6,17 +6,8 @@
   <strong>Paste your CV and a job description. Get a match score, matched and missing skills, and 3 tips to tailor your CV.</strong>
 </p>
 
-<p align="center">
-  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-black?logo=nextdotjs" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white" />
-  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white" />
-  <img alt="PostgreSQL on Neon" src="https://img.shields.io/badge/Postgres-Neon-00E599?logo=postgresql&logoColor=white" />
-  <img alt="Google Gemini" src="https://img.shields.io/badge/AI-Google_Gemini-4285F4?logo=googlegemini&logoColor=white" />
-  <img alt="Vercel" src="https://img.shields.io/badge/Deploy-Vercel-black?logo=vercel" />
-  <img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-teal" />
-</p>
 
-> 🚧 **Work in progress.** RoleCraft is a portfolio project, built step by step. Live demo link coming soon.
+> 🚧 **Work in progress.**  built step by step. Live demo link coming soon.
 
 ---
 
