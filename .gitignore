@@ -52,6 +52,7 @@ desktop.ini
 
 # ─── AI agent local settings ────────────────────
 .claude/settings.local.json
+.github/modernize/
 
 # ─── Misc ───────────────────────────────────────
 *.pem

@@ -1,26 +1,40 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-canvas: #ececec;
+  --color-surface: #ffffff;
+  --color-ink: #0b0b0b;
+  --color-ink-muted: #5c5c5c;
+  --color-line: #d9d9d9;
+  --color-aqua: #7fddf0;
+  --color-mint: #8bf0b5;
+  --color-link: #0e7490;
+  --color-success: #047857;
+  --color-danger: #b91c1c;
+  --color-warning: #92400e;
+
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+
+  --radius-card: 24px;
+  --radius-input: 12px;
+
+  --shadow-modal: 0 24px 48px rgb(0 0 0 / 0.12);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --container-content: 1120px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@utility bg-brand-gradient {
+  background-image: linear-gradient(135deg, var(--color-aqua), var(--color-mint));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    color-scheme: light;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  body {
+    @apply bg-canvas text-ink antialiased;
+  }
 }

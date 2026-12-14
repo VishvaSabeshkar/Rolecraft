@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Output of the VS Code Copilot modernization extension (not our code):
+    ".github/modernize/**",
   ]),
 ]);
 
