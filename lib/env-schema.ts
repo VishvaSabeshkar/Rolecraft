@@ -24,6 +24,8 @@ export const envSchema = z
     GLOBAL_DAILY_CAP: z.coerce.number().int().positive().default(200),
     AI_PROVIDER: z.enum(["gemini", "mock"]).default("gemini"),
     VERCEL_ENV: z.enum(["development", "preview", "production"]).optional(),
+    VERCEL_URL: z.string().optional(),
+    VERCEL_BRANCH_URL: z.string().optional(),
   })
   .superRefine((env, ctx) => {
     // One leaked secret must not unlock both sessions and share links.
