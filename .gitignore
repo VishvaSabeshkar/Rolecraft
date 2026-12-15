@@ -56,3 +56,7 @@ desktop.ini
 
 # ─── Misc ───────────────────────────────────────
 *.pem
+
+
+# Local only: design docs and screenshots
+docs/
