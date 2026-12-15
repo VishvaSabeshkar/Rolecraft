@@ -132,7 +132,6 @@ RoleCraft is a portfolio project. Results are AI-generated guidance and should n
 ## Author
 
 **Sabeshkar S R**
-Undergraduate, Faculty of Computing (Data Science), SLIIT
 
 ## License
 
