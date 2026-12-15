@@ -1,7 +1,3 @@
-<p align="center">
-  <img src="brand/rolecraft-logo-horizontal.svg" alt="RoleCraft" width="280" />
-</p>
-
 # RoleCraft: CV and Job Description Matching
 
 ## Overview
@@ -128,9 +124,6 @@ The application runs at `http://localhost:3000`.
 | `APP_URL`          | Public URL of the application             |
 | `GLOBAL_DAILY_CAP` | Maximum analyses per day across all users |
 
-## Documentation
-
-Detailed design documents are in [`docs/`](docs/): product requirements, architecture, security, database, API and design system.
 
 ## Disclaimer
 
