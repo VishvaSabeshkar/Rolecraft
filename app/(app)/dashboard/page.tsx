@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { AnalyzeForm } from "@/components/analyze/AnalyzeForm";
-import { Aurora } from "@/components/ui/Aurora";
-import { LogoPill } from "@/components/ui/LogoPill";
-import { LogoutButton } from "@/components/auth/LogoutButton";
 import { getCurrentUser } from "@/lib/services/auth";
 import { getUsage } from "@/lib/services/usage";
 
+// noindex comes from app/(app)/layout.tsx.
 export const metadata: Metadata = {
   title: "Dashboard | RoleCraft",
-  robots: { index: false },
 };
 
 export default async function DashboardPage() {
@@ -19,13 +16,7 @@ export default async function DashboardPage() {
   const usage = await getUsage(user.id);
 
   return (
-    <main className="relative isolate mx-auto flex max-w-content flex-col gap-4 px-4 py-6 sm:px-6 sm:py-8">
-      <Aurora className="fixed inset-0" />
-      <header className="flex items-center justify-between gap-4">
-        <LogoPill />
-        <LogoutButton />
-      </header>
-
+    <main>
       <AnalyzeForm name={user.name} initialUsage={usage} />
     </main>
   );
