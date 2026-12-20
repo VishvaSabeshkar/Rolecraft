@@ -27,7 +27,7 @@ const COPY: Record<Mode, { caption: string; question: string; action: string; hr
 };
 
 // Smooth, slow-ending slide; switched off for people who prefer reduced motion.
-// To change the speed, change duration-1000 (milliseconds), e.g. duration-800 or duration-1200.
+// To change the speed, change duration-1500 (milliseconds), e.g. duration-800 or duration-1200.
 const SLIDE = "md:transition-transform md:duration-1500 md:ease-out motion-reduce:transition-none";
 
 // One soft card. Desktop: the form and the picture window swap sides when you switch
