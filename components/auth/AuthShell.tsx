@@ -14,13 +14,13 @@ type Mode = "login" | "signup";
 const COPY: Record<Mode, { caption: string; question: string; action: string; href: string }> = {
   login: {
     caption: "Good to see you again.",
-    question: "New to RoleCraft?",
+    question: "New to RoleCraft ?",
     action: "Create an account",
     href: "/signup",
   },
   signup: {
     caption: "See your fit before you apply.",
-    question: "Already have an account?",
+    question: "Already have an account ?",
     action: "Log in",
     href: "/login",
   },
