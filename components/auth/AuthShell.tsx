@@ -106,7 +106,7 @@ function PhotoScene({ mode, caption }: { mode: Mode; caption: string }) {
       />
       {/* Fades the bottom to near-black, so the white caption stays readable. */}
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,transparent_50%,rgb(17_19_17/0.9))]" />
-      <p className="absolute inset-x-0 bottom-0 animate-rise p-10 text-center font-display text-[42px] text-balance leading-[1.08] font-medium tracking-[-0.01em] text-surface italic [animation-delay:500ms] motion-reduce:animate-none">
+      <p className="absolute inset-x-0 bottom-0 animate-rise p-10 text-center font-display text-[42px] text-balance leading-[1.08] font-medium tracking-[-0.01em] text-surface italic [animation-delay:750ms] motion-reduce:animate-none">
         {caption}
       </p>
     </div>
