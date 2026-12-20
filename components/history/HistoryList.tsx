@@ -7,7 +7,10 @@ import type { AnalysisSummary } from "@/lib/services/analysis";
 // The bar under the title shows the score at a glance.
 export function HistoryList({ items }: { items: AnalysisSummary[] }) {
   return (
-    <section aria-label="Saved analyses" className="rounded-[32px] bg-soft p-2 shadow-raised sm:p-3">
+    <section
+      aria-label="Saved analyses"
+      className="rounded-[32px] bg-soft p-2 shadow-raised sm:p-3"
+    >
       <ul className="divide-y divide-line/80">
         {items.map((item, index) => (
           <li
