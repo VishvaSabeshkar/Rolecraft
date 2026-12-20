@@ -1,7 +1,13 @@
 import "server-only";
 import { analyzeWithGemini } from "@/lib/ai/gemini";
 import { analyzeWithMock } from "@/lib/ai/mock";
-import { deleteOldAnalyses, insertAnalysis } from "@/lib/db/queries/analyses";
+import {
+  deleteAnalysisForUser,
+  deleteOldAnalyses,
+  findAnalysesByUser,
+  findAnalysisForUser,
+  insertAnalysis,
+} from "@/lib/db/queries/analyses";
 import {
   deleteOldUsage,
   findTodayUsage,
@@ -12,6 +18,7 @@ import {
 } from "@/lib/db/queries/usage";
 import { env } from "@/lib/env";
 import { AppError } from "@/lib/errors";
+import { analysisIdSchema } from "@/lib/validation/analyses";
 import type { AnalyzeInput } from "@/lib/validation/analyze";
 import { colomboMidnightAfter, DAILY_LIMIT, toUsage, type Usage } from "./usage";
 
@@ -25,6 +32,9 @@ export type Analysis = {
   tips: string[];
   createdAt: string;
 };
+
+// One row of the history list: no skills or tips needed there.
+export type AnalysisSummary = Pick<Analysis, "id" | "jobTitle" | "score" | "createdAt">;
 
 const KEEP_ANALYSES_MONTHS = 12;
 const KEEP_USAGE_DAYS = 7;
@@ -64,9 +74,39 @@ export async function analyze(
 
   await cleanUpOldRows();
   return {
-    analysis: { ...saved, createdAt: saved.createdAt.toISOString() },
+    analysis: withIsoDate(saved),
     usage: toUsage(slot.day, slot.count),
   };
+}
+
+// Read by /history (pages read through services, not the API). Newest first.
+export async function listAnalyses(userId: string): Promise<AnalysisSummary[]> {
+  const rows = await findAnalysesByUser(userId);
+  return rows.map(withIsoDate);
+}
+
+// Read by /history/[id]. null for a bad id, a missing analysis or someone else's:
+// the page shows the same 404 for all three.
+export async function getAnalysis(userId: string, id: string): Promise<Analysis | null> {
+  const parsed = analysisIdSchema.safeParse(id);
+  if (!parsed.success) return null;
+  const row = await findAnalysisForUser(userId, parsed.data);
+  return row ? withIsoDate(row) : null;
+}
+
+// DELETE /api/analyses/:id. Same 404 for a bad id, a missing analysis or someone else's.
+export async function deleteAnalysis(userId: string, id: string): Promise<void> {
+  const parsed = analysisIdSchema.safeParse(id);
+  if (!parsed.success || !(await deleteAnalysisForUser(userId, parsed.data))) {
+    throw new AppError("NOT_FOUND", 404, "This analysis doesn't exist.");
+  }
+}
+
+// Dates leave the service as ISO text, the same as in the API (api-guide.md §2).
+type WithIsoDate<T> = Omit<T, "createdAt"> & { createdAt: string };
+
+function withIsoDate<T extends { createdAt: Date }>(row: T): WithIsoDate<T> {
+  return { ...row, createdAt: row.createdAt.toISOString() };
 }
 
 // Releases by the reserved day, not "today": the day may have changed at midnight.
