@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Manrope } from "next/font/google";
+import { Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
 
 // next/font downloads Manrope at build time and serves it from our own domain,
@@ -10,6 +10,14 @@ const manrope = Manrope({
   variable: "--font-manrope",
 });
 
+// Italic serif, used only for big captions (e.g. on the login/signup photo).
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  style: "italic",
+  display: "swap",
+  variable: "--font-fraunces",
+});
+
 export const metadata: Metadata = {
   title: "RoleCraft",
   description: "Your experience, framed for the role ahead.",
@@ -17,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={manrope.variable}>
+    <html lang="en" className={`${manrope.variable} ${fraunces.variable}`}>
       <body className="min-h-dvh">{children}</body>
     </html>
   );

@@ -24,6 +24,7 @@ export function AuthForm({ endpoint, fields, submitLabel, pendingLabel }: AuthFo
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
+  const showGeneralError = error && !Object.keys(error.fields ?? {}).length;
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -59,13 +60,26 @@ export function AuthForm({ endpoint, fields, submitLabel, pendingLabel }: AuthFo
       {fields.map((field) => (
         <Input key={field.name} {...field} error={error?.fields?.[field.name]} />
       ))}
-      {error && (
+      {showGeneralError && (
         <p role="alert" className="text-sm text-danger">
           {error.message}
         </p>
       )}
-      <Button type="submit" disabled={pending} className="mt-2 w-full">
+      <Button
+        type="submit"
+        variant="accent"
+        disabled={pending}
+        className="group mt-2 h-12 w-full text-base"
+      >
         {pending ? pendingLabel : submitLabel}
+        {!pending && (
+          <span
+            aria-hidden
+            className="ml-2 transition-transform duration-200 ease-out group-hover:translate-x-1 motion-reduce:transition-none"
+          >
+            →
+          </span>
+        )}
       </Button>
     </form>
   );

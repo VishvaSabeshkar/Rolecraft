@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthForm } from "@/components/auth/AuthForm";
+import { FormHeader, TrustNote } from "@/components/auth/FormDecor";
 import { getCurrentUser } from "@/lib/services/auth";
 
 export const metadata: Metadata = {
@@ -14,17 +13,8 @@ export default async function LoginPage() {
   if (await getCurrentUser()) redirect("/dashboard");
 
   return (
-    <AuthCard
-      title="Log in"
-      footer={
-        <>
-          New to RoleCraft?{" "}
-          <Link href="/signup" className="font-medium text-link underline underline-offset-2">
-            Create an account
-          </Link>
-        </>
-      }
-    >
+    <>
+      <FormHeader title="Log in" subtitle="Welcome back. Log in to check your next role." />
       <AuthForm
         endpoint="/api/auth/login"
         submitLabel="Log in"
@@ -34,7 +24,9 @@ export default async function LoginPage() {
             name: "email",
             label: "Email",
             type: "email",
-            autoComplete: "email",
+            icon: "mail",
+            autoComplete: "username",
+            placeholder: "you@example.com",
             maxLength: 254,
             required: true,
           },
@@ -42,11 +34,13 @@ export default async function LoginPage() {
             name: "password",
             label: "Password",
             type: "password",
+            icon: "lock",
             autoComplete: "current-password",
             required: true,
           },
         ]}
       />
-    </AuthCard>
+      <TrustNote />
+    </>
   );
 }

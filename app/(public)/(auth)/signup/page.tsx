@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AuthCard } from "@/components/auth/AuthCard";
 import { AuthForm } from "@/components/auth/AuthForm";
+import { FormHeader } from "@/components/auth/FormDecor";
 import { getCurrentUser } from "@/lib/services/auth";
 import { PASSWORD_MIN_LENGTH } from "@/lib/validation/auth";
 
@@ -11,34 +10,33 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const linkClass = "font-medium text-link underline underline-offset-2";
-
 export default async function SignupPage() {
   if (await getCurrentUser()) redirect("/dashboard");
 
   return (
-    <AuthCard
-      title="Create an account"
-      footer={
-        <>
-          Already have an account?{" "}
-          <Link href="/login" className={linkClass}>
-            Log in
-          </Link>
-        </>
-      }
-    >
+    <>
+      <FormHeader title="Create your account" subtitle="Free, with 2 CV checks every day." />
       <AuthForm
         endpoint="/api/auth/signup"
         submitLabel="Create account"
         pendingLabel="Creating account…"
         fields={[
-          { name: "name", label: "Name", autoComplete: "name", maxLength: 80, required: true },
+          {
+            name: "name",
+            label: "Name",
+            icon: "user",
+            autoComplete: "name",
+            placeholder: "Your first name",
+            maxLength: 80,
+            required: true,
+          },
           {
             name: "email",
             label: "Email",
             type: "email",
-            autoComplete: "email",
+            icon: "mail",
+            autoComplete: "username",
+            placeholder: "you@example.com",
             maxLength: 254,
             required: true,
           },
@@ -46,21 +44,18 @@ export default async function SignupPage() {
             name: "password",
             label: "Password",
             type: "password",
+            icon: "lock",
             autoComplete: "new-password",
             minLength: PASSWORD_MIN_LENGTH,
             required: true,
+            strength: true,
             hint: `At least ${PASSWORD_MIN_LENGTH} characters.`,
           },
         ]}
       />
-      <p className="text-sm text-ink-muted">
-        There&apos;s no password recovery in this demo, so keep your password safe. See what we
-        store in the{" "}
-        <Link href="/privacy" prefetch={false} className={linkClass}>
-          privacy notice
-        </Link>
-        .
+      <p className="text-center text-xs text-ink-muted">
+        No password recovery in this demo, so keep your password safe.
       </p>
-    </AuthCard>
+    </>
   );
 }

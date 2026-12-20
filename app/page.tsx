@@ -10,7 +10,7 @@ export default function HomePage() {
         Setup check: Manrope font, canvas background and design tokens are working.
       </p>
       <div className="flex flex-wrap gap-3 text-sm font-medium">
-        <span className="rounded-full border-[1.5px] border-mint bg-surface px-3 py-1 text-success">
+        <span className="rounded-full border-[1.5px] border-emerald bg-surface px-3 py-1 text-success">
           success
         </span>
         <span className="rounded-full bg-surface px-3 py-1 text-link">link</span>

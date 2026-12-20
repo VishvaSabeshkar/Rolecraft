@@ -1,23 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="RoleCraft"><title>RoleCraft</title><defs>
   <linearGradient id="rc-doc" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#8BF0B5"/>
-    <stop offset="0.5" stop-color="#5CCFD0"/>
-    <stop offset="1" stop-color="#1F7F92"/>
+    <stop offset="0" stop-color="#A3E635"/>
+    <stop offset="0.5" stop-color="#34D399"/>
+    <stop offset="1" stop-color="#047857"/>
   </linearGradient>
   <linearGradient id="rc-band" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#A6F4D0"/>
-    <stop offset="1" stop-color="#7FDDF0"/>
+    <stop offset="0" stop-color="#BEF264"/>
+    <stop offset="1" stop-color="#10B981"/>
   </linearGradient>
   <clipPath id="rc-clip"><path d="M58 48 H144 L184 88 V206 Q184 220 170 220 H58 Q44 220 44 206 V62 Q44 48 58 48 Z"/></clipPath>
 </defs><g>
   <path d="M58 48 H144 L184 88 V206 Q184 220 170 220 H58 Q44 220 44 206 V62 Q44 48 58 48 Z" fill="url(#rc-doc)"/>
   <g clip-path="url(#rc-clip)">
     <path d="M30 92 L200 170 L200 206 L30 128 Z" fill="url(#rc-band)" opacity="0.75"/>
-    <path d="M30 150 L200 228 L200 260 L30 260 Z" fill="#17707F" opacity="0.35"/>
+    <path d="M30 150 L200 228 L200 260 L30 260 Z" fill="#065F46" opacity="0.35"/>
   </g>
-  <path d="M144 48 V76 Q144 88 156 88 H184 Z" fill="#B9F7DA"/>
+  <path d="M144 48 V76 Q144 88 156 88 H184 Z" fill="#D9F99D"/>
   <path d="M114 136 C120 150 134 166 134 182 C134 196 128 206 126 220 H102 C100 206 94 196 94 182 C94 166 108 150 114 136 Z" fill="#FFFFFF"/>
-  <path d="M114 142 V166" stroke="#2A97A6" stroke-width="2.6" stroke-linecap="round"/>
-  <circle cx="114" cy="171" r="5.2" fill="#2A97A6"/>
-  <path d="M210 22 C212 34 216 38 228 40 C216 42 212 46 210 58 C208 46 204 42 192 40 C204 38 208 34 210 22 Z" fill="#3BB8A6"/>
+  <path d="M114 142 V166" stroke="#059669" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="114" cy="171" r="5.2" fill="#059669"/>
+  <path d="M210 22 C212 34 216 38 228 40 C216 42 212 46 210 58 C208 46 204 42 192 40 C204 38 208 34 210 22 Z" fill="#10B981"/>
 </g></svg>
