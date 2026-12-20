@@ -15,7 +15,10 @@ export default async function SignupPage() {
 
   return (
     <>
-      <FormHeader title="Create your account" subtitle="Your experience. Every role. A better fit" />
+      <FormHeader
+        title="Create your account"
+        subtitle="Your experience. Every role. A better fit."
+      />
       <AuthForm
         endpoint="/api/auth/signup"
         submitLabel="Create account"
