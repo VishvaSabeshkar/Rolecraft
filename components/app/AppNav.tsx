@@ -4,48 +4,61 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-const LINKS = [
+type NavLink = { href: string; label: string; short?: string };
+
+// The menu links. `short` is an optional shorter label for phones.
+const LINKS: readonly NavLink[] = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/history", label: "History" },
-] as const;
+];
 
-type Href = (typeof LINKS)[number]["href"];
-
-function hrefFor(pathname: string): Href | null {
+function hrefFor(pathname: string): string | null {
   return (
     LINKS.find(({ href }) => pathname === href || pathname.startsWith(`${href}/`))?.href ?? null
   );
 }
 
-// The private pages' main menu: one dark pill that slides to the page you pick.
-// Both links get the same width, so the pill only has to move (translate-x), never resize.
-// It moves on click, not when the new page has finished loading, so it feels instant.
-// aria-current still follows the real URL, so screen readers say "current page" correctly.
+// Main menu inside the floating bar: a lime pill slides to the page you pick.
+// All links are the same width, so the pill only moves (one link width per step), never resizes.
+// It moves on click (feels instant); aria-current still follows the real URL.
 export function AppNav() {
   const pathname = usePathname();
-  // Remembers a click until the URL changes; after that the URL decides again.
-  const [clicked, setClicked] = useState<{ href: Href; from: string } | null>(null);
+  const [clicked, setClicked] = useState<{ href: string; from: string } | null>(null);
   const current = hrefFor(pathname);
   const shown = clicked && clicked.from === pathname ? clicked.href : current;
   const index = LINKS.findIndex(({ href }) => href === shown);
 
   return (
-    <nav aria-label="Main">
-      <ul className="relative grid grid-cols-2 rounded-full border border-line bg-surface p-0.5 shadow-card">
-        {/* The sliding pill. Hidden on pages that aren't in the menu (e.g. /account later). */}
-        <span
-          aria-hidden
-          className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-night transition-[translate,opacity] duration-500 ease-out motion-reduce:transition-none ${index === 1 ? "translate-x-full" : "translate-x-0"} ${index === -1 ? "opacity-0" : "opacity-100"}`}
-        />
-        {LINKS.map(({ href, label }, i) => (
-          <li key={href} className="relative">
+    <nav aria-label="Main" className="relative">
+      {/* The sliding pill sits behind the list (a <ul> may only contain <li>). */}
+      <span
+        aria-hidden
+        style={{
+          width: `${100 / LINKS.length}%`,
+          transform: `translateX(${Math.max(index, 0) * 100}%)`,
+        }}
+        className={`absolute inset-y-0 left-0 rounded-full bg-lime transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none ${index === -1 ? "opacity-0" : "opacity-100"}`}
+      />
+      <ul
+        className="relative grid"
+        style={{ gridTemplateColumns: `repeat(${LINKS.length}, minmax(0, 1fr))` }}
+      >
+        {LINKS.map(({ href, label, short }) => (
+          <li key={href}>
             <Link
               href={href}
               aria-current={href === current ? "page" : undefined}
               onClick={() => setClicked({ href, from: pathname })}
-              className={`inline-flex h-11 w-full items-center justify-center rounded-full px-5 text-sm font-semibold transition-colors duration-500 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald motion-reduce:transition-none ${i === index ? "text-surface" : "text-ink-muted hover:text-ink"}`}
+              className={`inline-flex h-11 w-full items-center justify-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald motion-reduce:transition-none sm:px-6 sm:text-sm ${href === shown ? "text-night" : "text-ink-muted hover:text-ink"}`}
             >
-              {label}
+              {short ? (
+                <>
+                  <span className="sm:hidden">{short}</span>
+                  <span className="hidden sm:inline">{label}</span>
+                </>
+              ) : (
+                label
+              )}
             </Link>
           </li>
         ))}

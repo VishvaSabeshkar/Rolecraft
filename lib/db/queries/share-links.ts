@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { analyses, shareLinks } from "@/lib/db/schema";
 
@@ -74,4 +74,20 @@ export async function findSharedAnalysis(shareId: string) {
     .where(and(eq(shareLinks.id, shareId), isNull(shareLinks.revokedAt)))
     .limit(1);
   return row ?? null;
+}
+
+// Account → Shared links: every active link of this user, newest first, with its analysis title.
+export async function findActiveShareLinksByUser(userId: string) {
+  return db
+    .select({
+      id: shareLinks.id,
+      analysisId: shareLinks.analysisId,
+      createdAt: shareLinks.createdAt,
+      jobTitle: analyses.jobTitle,
+      score: analyses.score,
+    })
+    .from(shareLinks)
+    .innerJoin(analyses, eq(analyses.id, shareLinks.analysisId))
+    .where(and(eq(shareLinks.userId, userId), isNull(shareLinks.revokedAt)))
+    .orderBy(desc(shareLinks.createdAt));
 }

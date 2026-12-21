@@ -2,6 +2,7 @@ import "server-only";
 import { findAnalysisForUser } from "@/lib/db/queries/analyses";
 import {
   findActiveShareLink,
+  findActiveShareLinksByUser,
   findSharedAnalysis,
   insertShareLink,
   revokeShareLinkForUser,
@@ -65,4 +66,24 @@ export async function resolveShareToken(token: string): Promise<AnalysisReport |
   // The signature is checked first, so a forged token never reaches the database.
   if (!shareId || !shareIdSchema.safeParse(shareId).success) return null;
   return findSharedAnalysis(shareId);
+}
+
+export type ActiveShareLink = {
+  analysisId: string;
+  jobTitle: string | null;
+  score: number;
+  createdAt: string;
+  url: string;
+};
+
+// Read by /account/sharing: all of the user's live links in one place.
+export async function listShareLinks(userId: string): Promise<ActiveShareLink[]> {
+  const rows = await findActiveShareLinksByUser(userId);
+  return rows.map((row) => ({
+    analysisId: row.analysisId,
+    jobTitle: row.jobTitle,
+    score: row.score,
+    createdAt: row.createdAt.toISOString(),
+    url: shareUrl(row.id),
+  }));
 }

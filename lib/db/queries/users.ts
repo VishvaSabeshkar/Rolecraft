@@ -49,3 +49,13 @@ export async function insertUser(input: { name: string; email: string; passwordH
     });
   return user ?? null;
 }
+
+// Account → Profile: the "member since" date.
+export async function findUserCreatedAt(id: string) {
+  const [row] = await db
+    .select({ createdAt: users.createdAt })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+  return row?.createdAt ?? null;
+}
