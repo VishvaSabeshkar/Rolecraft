@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { AnalysisResult } from "@/components/analyze/AnalysisResult";
 import { DeleteAnalysisButton } from "@/components/history/DeleteAnalysisButton";
 import { ShareControls } from "@/components/history/ShareControls";
-import { Highlight } from "@/components/ui/PageHero";
+import { MarkedTitle } from "@/components/ui/PageHero";
 import { formatColomboDateTime } from "@/lib/format";
 import { getAnalysis } from "@/lib/services/analysis";
 import { getCurrentUser } from "@/lib/services/auth";
@@ -70,17 +70,5 @@ export default async function SavedAnalysisPage({ params }: PageProps<"/history/
 
       <AnalysisResult analysis={analysis} />
     </main>
-  );
-}
-
-// The lime marker goes behind the last word only, so long titles can still wrap.
-function MarkedTitle({ text }: { text: string }) {
-  const split = text.lastIndexOf(" ");
-  if (split === -1) return <Highlight>{text}</Highlight>;
-  return (
-    <>
-      {text.slice(0, split + 1)}
-      <Highlight>{text.slice(split + 1)}</Highlight>
-    </>
   );
 }

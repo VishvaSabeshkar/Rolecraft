@@ -68,3 +68,16 @@ export function Highlight({ children }: { children: ReactNode }) {
     </span>
   );
 }
+
+// Highlight for a title the user typed (e.g. a job title): the marker goes behind the last
+// word only, so long titles can still wrap.
+export function MarkedTitle({ text }: { text: string }) {
+  const split = text.lastIndexOf(" ");
+  if (split === -1) return <Highlight>{text}</Highlight>;
+  return (
+    <>
+      {text.slice(0, split + 1)}
+      <Highlight>{text.slice(split + 1)}</Highlight>
+    </>
+  );
+}

@@ -2,9 +2,9 @@ import type { Ref } from "react";
 import { Aurora } from "@/components/ui/Aurora";
 import { ScoreRing } from "@/components/ui/ScoreRing";
 import { SkillChip } from "@/components/ui/SkillChip";
-import type { Analysis } from "@/lib/services/analysis";
+import type { AnalysisReport } from "@/lib/services/analysis";
 
-type AnalysisResultProps = { analysis: Analysis; headingRef?: Ref<HTMLHeadingElement> };
+type AnalysisResultProps = { analysis: AnalysisReport; headingRef?: Ref<HTMLHeadingElement> };
 
 const TILE = "rounded-[28px] bg-soft shadow-card";
 
