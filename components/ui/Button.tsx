@@ -5,6 +5,7 @@ const VARIANTS = {
   accent: "bg-lime text-night hover:shadow-glow",
   secondary: "border border-line bg-surface text-ink shadow-card hover:border-emerald",
   danger: "bg-danger text-surface hover:bg-danger/90",
+  ghost: "border border-surface/25 text-surface hover:border-lime",
 } as const;
 
 type Variant = keyof typeof VARIANTS;

@@ -2,11 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
-// "Delete" opens a confirm dialog. The native <dialog> with showModal() gives us, for free:
-// focus moves inside, Tab stays inside, Esc closes, the page behind can't be clicked,
-// and screen readers announce it as a dialog. Cancel gets focus first (the safe choice).
+// A round trash-icon button that opens a confirm dialog; only "Delete" inside it sends the request.
 export function DeleteAnalysisButton({ id, title }: { id: string; title: string }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -42,46 +40,43 @@ export function DeleteAnalysisButton({ id, title }: { id: string; title: string 
 
   return (
     <>
-      <Button variant="secondary" onClick={open}>
-        Delete
-      </Button>
-
-      <dialog
-        ref={dialog}
-        aria-labelledby="delete-title"
-        aria-describedby="delete-description"
-        // Esc does nothing while the delete is running.
-        onCancel={(event) => pending && event.preventDefault()}
-        className="m-auto w-[calc(100%-2rem)] max-w-md animate-rise rounded-[32px] bg-soft p-6 text-ink shadow-modal backdrop:bg-night/40 backdrop:backdrop-blur-sm motion-reduce:animate-none sm:p-8"
+      {/* Icon only, so the name comes from aria-label; title shows it on mouse hover. */}
+      <button
+        type="button"
+        aria-label="Delete analysis"
+        title="Delete analysis"
+        onClick={open}
+        className="grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-muted shadow-card transition-[transform,color,border-color] duration-200 ease-out hover:border-danger/40 hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald active:scale-[0.97] motion-reduce:transition-none"
       >
-        <h2 id="delete-title" className="text-2xl font-semibold tracking-tight">
-          Delete this analysis?
-        </h2>
-        <p id="delete-description" className="mt-2 text-ink-muted">
-          &ldquo;{title}&rdquo; will be removed for good, with its share link if it has one. This
-          can&apos;t be undone.
-        </p>
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          className="size-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
+        </svg>
+      </button>
 
-        {error && (
-          <p role="alert" className="mt-4 text-sm text-danger">
-            {error}
-          </p>
-        )}
-
-        <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-          <Button
-            variant="secondary"
-            autoFocus
-            disabled={pending}
-            onClick={() => dialog.current?.close()}
-          >
-            Cancel
-          </Button>
-          <Button variant="danger" disabled={pending} onClick={handleDelete}>
-            {pending ? "Deleting…" : "Delete"}
-          </Button>
-        </div>
-      </dialog>
+      <ConfirmDialog
+        ref={dialog}
+        title="Delete this analysis?"
+        description={
+          <>
+            &ldquo;{title}&rdquo; will be removed for good, with its share link if it has one. This
+            can&apos;t be undone.
+          </>
+        }
+        confirmLabel="Delete"
+        pendingLabel="Deleting…"
+        pending={pending}
+        error={error}
+        onConfirm={handleDelete}
+      />
     </>
   );
 }
