@@ -25,6 +25,8 @@ export const users = pgTable("users", {
   // Stored lowercased and trimmed so the UNIQUE check can't be bypassed with "A@x.com" vs "a@x.com".
   email: varchar("email", { length: 254 }).notNull().unique(),
   passwordHash: text("password_hash").notNull(),
+  // The chosen emoji avatar (one of AVATAR_EMOJIS in lib/avatar.ts). Null = the default one.
+  avatar: varchar("avatar", { length: 16 }),
   // Bumped on password change so every older session token stops working.
   tokenVersion: integer("token_version").notNull().default(0),
   createdAt: createdAt(),

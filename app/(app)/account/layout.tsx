@@ -3,7 +3,7 @@ import { AccountNav } from "@/components/account/AccountNav";
 import { SidebarLogout } from "@/components/account/SidebarLogout";
 import { Aurora } from "@/components/ui/Aurora";
 import { Avatar } from "@/components/ui/Avatar";
-import { defaultAvatar } from "@/lib/avatar";
+import { avatarFor } from "@/lib/avatar";
 import { getCurrentUser } from "@/lib/services/auth";
 
 // The account area: one "app window" (dark sidebar + white panel). Each page still checks
@@ -17,7 +17,7 @@ export default async function AccountLayout({ children }: LayoutProps<"/account"
       <aside className="relative isolate flex flex-col gap-6 bg-night p-4 text-surface lg:py-8 lg:pr-0 lg:pl-4">
         <Aurora tone="dark" />
         <div className="flex items-center gap-3 px-1 lg:pr-4">
-          <Avatar emoji={defaultAvatar(user.id)} />
+          <Avatar emoji={avatarFor(user)} />
           <div className="min-w-0">
             <p className="truncate font-semibold">{user.name}</p>
             <p className="truncate text-sm text-surface/90">{user.email}</p>

@@ -4,14 +4,14 @@ import logo from "@/brand/rolecraft-logo-horizontal.svg";
 import icon from "@/brand/rolecraft-icon.svg";
 import { Avatar } from "@/components/ui/Avatar";
 import { buttonClass } from "@/components/ui/Button";
-import { defaultAvatar } from "@/lib/avatar";
+import { avatarFor } from "@/lib/avatar";
 import { AppNav } from "./AppNav";
 import { AvatarLink } from "./AvatarLink";
 
 // One floating, frosted bar that stays at the top while you scroll:
 // logo left, menu in the middle, your avatar right (opens /account).
 // Logged out? A "Log in" button shows instead (the page itself then sends you to /login).
-type HeaderUser = { id: string; name: string } | null;
+type HeaderUser = { id: string; name: string; avatar: string | null } | null;
 
 export function AppHeader({ user }: { user: HeaderUser }) {
   return (
@@ -27,7 +27,7 @@ export function AppHeader({ user }: { user: HeaderUser }) {
         <AppNav />
         {user ? (
           <AvatarLink name={user.name}>
-            <Avatar emoji={defaultAvatar(user.id)} />
+            <Avatar emoji={avatarFor(user)} />
           </AvatarLink>
         ) : (
           <Link href="/login" className={buttonClass("primary")}>

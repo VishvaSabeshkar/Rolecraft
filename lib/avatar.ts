@@ -28,3 +28,8 @@ export function defaultAvatar(userId: string): AvatarEmoji {
   for (const char of userId) sum += char.charCodeAt(0);
   return AVATAR_EMOJIS[sum % AVATAR_EMOJIS.length]!;
 }
+
+// The emoji to show for a user: their choice, or their stable default.
+export function avatarFor(user: { id: string; avatar: string | null }): string {
+  return user.avatar ?? defaultAvatar(user.id);
+}

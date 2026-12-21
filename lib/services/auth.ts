@@ -10,13 +10,13 @@ import { forgiveAttempt, startAttempt } from "@/lib/security/rate-limit";
 import type { LoginInput, SignupInput } from "@/lib/validation/auth";
 
 // The only user fields that may leave the server.
-export type PublicUser = { id: string; name: string; email: string };
+export type PublicUser = { id: string; name: string; email: string; avatar: string | null };
 
 type AuthResult = { user: PublicUser; session: Session };
 
 function toAuthResult(row: PublicUser & { tokenVersion: number }): AuthResult {
   return {
-    user: { id: row.id, name: row.name, email: row.email },
+    user: { id: row.id, name: row.name, email: row.email, avatar: row.avatar },
     session: { userId: row.id, tokenVersion: row.tokenVersion },
   };
 }

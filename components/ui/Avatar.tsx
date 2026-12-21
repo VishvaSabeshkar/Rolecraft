@@ -1,4 +1,5 @@
 const SIZES = {
+  xs: "size-6 text-sm",
   sm: "size-9 text-lg",
   md: "size-11 text-2xl",
   lg: "size-20 text-5xl",

@@ -10,6 +10,7 @@ export async function findUserByEmail(email: string) {
       id: users.id,
       name: users.name,
       email: users.email,
+      avatar: users.avatar,
       passwordHash: users.passwordHash,
       tokenVersion: users.tokenVersion,
     })
@@ -26,6 +27,7 @@ export async function findUserById(id: string) {
       id: users.id,
       name: users.name,
       email: users.email,
+      avatar: users.avatar,
       tokenVersion: users.tokenVersion,
     })
     .from(users)
@@ -45,6 +47,7 @@ export async function insertUser(input: { name: string; email: string; passwordH
       id: users.id,
       name: users.name,
       email: users.email,
+      avatar: users.avatar,
       tokenVersion: users.tokenVersion,
     });
   return user ?? null;
@@ -58,4 +61,9 @@ export async function findUserCreatedAt(id: string) {
     .where(eq(users.id, id))
     .limit(1);
   return row?.createdAt ?? null;
+}
+
+// Profile edits (name and/or avatar). Only the fields that were sent are changed.
+export async function updateUserProfile(id: string, changes: { name?: string; avatar?: string }) {
+  await db.update(users).set(changes).where(eq(users.id, id));
 }

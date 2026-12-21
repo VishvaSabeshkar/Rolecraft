@@ -20,14 +20,17 @@ export const newPasswordSchema = z
   .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters.`)
   .refine((value) => byteLength(value) <= PASSWORD_MAX_BYTES, "Password is too long.");
 
+// Shared by signup and the profile page.
+export const nameSchema = z
+  .string("Enter your name.")
+  .trim()
+  .min(1, "Enter your name.")
+  .max(80, "Name is too long.")
+  // Invisible control characters can break the database insert.
+  .regex(/^\P{Cc}*$/u, "Name contains characters that aren't allowed.");
+
 export const signupSchema = z.object({
-  name: z
-    .string("Enter your name.")
-    .trim()
-    .min(1, "Enter your name.")
-    .max(80, "Name is too long.")
-    // Invisible control characters can break the database insert.
-    .regex(/^\P{Cc}*$/u, "Name contains characters that aren't allowed."),
+  name: nameSchema,
   email: emailSchema,
   password: newPasswordSchema,
 });

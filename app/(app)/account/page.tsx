@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { SettingsRow } from "@/components/account/SettingsRow";
 import { Avatar } from "@/components/ui/Avatar";
 import { Input } from "@/components/ui/Input";
-import { defaultAvatar } from "@/lib/avatar";
+import { avatarFor } from "@/lib/avatar";
 import { getAccountOverview } from "@/lib/services/account";
+import { ProfileForm } from "@/components/account/ProfileForm";
 import { getCurrentUser } from "@/lib/services/auth";
 
 export const metadata: Metadata = { title: "Profile | RoleCraft" };
@@ -30,7 +31,7 @@ export default async function ProfilePage() {
   return (
     <main className="flex flex-col gap-10">
       <header className="flex flex-wrap items-center gap-5">
-        <Avatar emoji={defaultAvatar(user.id)} size="lg" />
+        <Avatar emoji={avatarFor(user)} size="lg" />
         <div className="flex flex-col gap-1">
           <h1 className="text-3xl font-semibold tracking-tight">{user.name}</h1>
           <p className="text-ink-muted">
@@ -55,6 +56,7 @@ export default async function ProfilePage() {
       </dl>
 
       <div>
+        <ProfileForm name={user.name} avatar={avatarFor(user)} />
         <SettingsRow
           title="Email"
           description="You log in with this. Email changes aren't available in this demo (no email service)."

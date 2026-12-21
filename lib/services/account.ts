@@ -1,5 +1,6 @@
 import "server-only";
-import { findUserCreatedAt } from "@/lib/db/queries/users";
+import { findUserCreatedAt, updateUserProfile } from "@/lib/db/queries/users";
+import type { ProfileInput } from "@/lib/validation/account";
 import { listAnalyses } from "./analysis";
 import { listShareLinks } from "./share";
 
@@ -23,4 +24,9 @@ export async function getAccountOverview(userId: string): Promise<AccountOvervie
     bestScore: items.length ? Math.max(...items.map((item) => item.score)) : null,
     activeLinks: links.length,
   };
+}
+
+// Saves a new name and/or avatar. The input was already checked by profileSchema.
+export async function updateProfile(userId: string, input: ProfileInput): Promise<void> {
+  await updateUserProfile(userId, input);
 }
