@@ -37,6 +37,7 @@ export function AnalyzeForm({ name, initialUsage }: { name: string; initialUsage
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
+  const [limitHit, setLimitHit] = useState(false);
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const cvBox = useRef<HTMLTextAreaElement>(null);
   const usedUp = usage.used >= usage.limit;
@@ -78,6 +79,7 @@ export function AnalyzeForm({ name, initialUsage }: { name: string; initialUsage
         router.replace("/login");
         return;
       } else if (body.error.code === "LIMIT_REACHED") {
+        setLimitHit(true);
         setUsage({ ...usage, used: usage.limit });
       } else {
         setError(body.error);
@@ -96,7 +98,7 @@ export function AnalyzeForm({ name, initialUsage }: { name: string; initialUsage
       <DashboardHero name={name} usage={usage} />
       <HowItWorks />
       {usedUp ? (
-        <UsedUpState />
+        <UsedUpState justHitLimit={limitHit} />
       ) : (
         // method="post" + noValidate: same reasons as the login form (Chapter 2).
         <form
