@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { toast } from "@/lib/toast";
 import { newPasswordSchema } from "@/lib/validation/auth";
 
 type Fields = Partial<Record<"currentPassword" | "newPassword" | "confirmPassword", string>>;
@@ -18,7 +19,6 @@ export function ChangePasswordForm() {
   const [pending, setPending] = useState(false);
   const [fields, setFields] = useState<Fields>({});
   const [message, setMessage] = useState<string | null>(null);
-  const [status, setStatus] = useState("");
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,7 +26,6 @@ export function ChangePasswordForm() {
     const currentPassword = String(form.get("currentPassword") ?? "");
     const newPassword = String(form.get("newPassword") ?? "");
     const confirmPassword = String(form.get("confirmPassword") ?? "");
-    setStatus("");
     setMessage(null);
 
     const local: Fields = {};
@@ -46,7 +45,7 @@ export function ChangePasswordForm() {
       });
       if (response.ok) {
         setFormKey((key) => key + 1);
-        setStatus("Password changed. Every other device has been logged out.");
+        toast("Password changed. Other devices are logged out.");
       } else if (response.status === 401) {
         router.replace("/login");
         return;
@@ -93,14 +92,9 @@ export function ChangePasswordForm() {
           error={fields.confirmPassword}
         />
       </fieldset>
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Updating…" : "Update password"}
-        </Button>
-        <p role="status" className="text-sm font-semibold text-success">
-          {status}
-        </p>
-      </div>
+      <Button type="submit" variant="primary" disabled={pending} className="self-start">
+        {pending ? "Updating…" : "Update password"}
+      </Button>
       {message && (
         <p role="alert" className="text-sm text-danger">
           {message}

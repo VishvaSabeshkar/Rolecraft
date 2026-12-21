@@ -3,17 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { toast } from "@/lib/toast";
 
 // Security → Other devices. One click ends every other session; this one stays.
 export function LogOutOthersButton() {
   const router = useRouter();
   const [pending, setPending] = useState(false);
-  const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);
 
   async function logOutOthers() {
     setPending(true);
-    setStatus("");
     setFailed(false);
     try {
       const response = await fetch("/api/account/sessions", { method: "DELETE" });
@@ -21,7 +20,7 @@ export function LogOutOthersButton() {
         router.replace("/login");
         return;
       }
-      if (response.ok) setStatus("Done. Every other device is logged out.");
+      if (response.ok) toast("Every other device is logged out.");
       else setFailed(true);
     } catch {
       setFailed(true);
@@ -35,11 +34,7 @@ export function LogOutOthersButton() {
         <Button variant="secondary" disabled={pending} onClick={logOutOthers}>
           {pending ? "Logging out…" : "Log out other devices"}
         </Button>
-        <p role="status" className="text-sm font-semibold text-success">
-          {status || (
-            <span className="font-normal text-ink-muted">This device stays logged in.</span>
-          )}
-        </p>
+        <p className="text-sm text-ink-muted">This device stays logged in.</p>
       </div>
       {failed && (
         <p role="alert" className="text-sm text-danger">

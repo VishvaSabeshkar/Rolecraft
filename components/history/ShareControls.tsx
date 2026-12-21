@@ -5,13 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { Aurora } from "@/components/ui/Aurora";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { toast } from "@/lib/toast";
 
 type ShareControlsProps = { id: string; initialUrl: string | null };
 
 const OFFLINE = "We couldn't reach RoleCraft. Check your connection and try again.";
 
 // The dark "Share this result" window in the /history/[id] header:
-// create a link, copy it, or stop sharing.
+// create a link, copy it, or stop sharing. Successes show a toast; errors stay in the window.
 // The page passes the current link (read through the share service); after that this
 // component keeps it in state, so no page reload is needed.
 export function ShareControls({ id, initialUrl }: ShareControlsProps) {
@@ -24,7 +25,6 @@ export function ShareControls({ id, initialUrl }: ShareControlsProps) {
 
   const [url, setUrl] = useState(initialUrl);
   const [pending, setPending] = useState(false);
-  const [status, setStatus] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [revokeError, setRevokeError] = useState<string | null>(null);
 
@@ -35,13 +35,6 @@ export function ShareControls({ id, initialUrl }: ShareControlsProps) {
     changed.current = false;
     (url ? copyButton : createButton).current?.focus();
   }, [url]);
-
-  // Clear first, then set: a screen reader only announces a status that changes,
-  // so "Link copied." twice in a row would otherwise be read only once.
-  function announce(message: string) {
-    setStatus("");
-    setTimeout(() => setStatus(message), 50);
-  }
 
   // Shared handling for answers that aren't a success.
   function fail(response: Response, message: string): string | null {
@@ -62,7 +55,7 @@ export function ShareControls({ id, initialUrl }: ShareControlsProps) {
         const data: { url: string } = await response.json();
         changed.current = true;
         setUrl(data.url);
-        announce("Share link created.");
+        toast("Share link created.");
       } else {
         setError(fail(response, "We couldn't create a share link. Please try again."));
       }
@@ -76,11 +69,11 @@ export function ShareControls({ id, initialUrl }: ShareControlsProps) {
     if (!url) return;
     try {
       await navigator.clipboard.writeText(url);
-      announce("Link copied.");
+      toast("Link copied.");
     } catch {
       // No clipboard access (old browser or blocked): select the text so one key press copies it.
       linkInput.current?.select();
-      announce("Press Ctrl+C (⌘C on Mac) to copy the selected link.");
+      toast("Press Ctrl+C (⌘C on Mac) to copy the selected link.", { tone: "info" });
     }
   }
 
@@ -98,7 +91,7 @@ export function ShareControls({ id, initialUrl }: ShareControlsProps) {
         dialog.current?.close();
         changed.current = true;
         setUrl(null);
-        announce("Sharing stopped. The old link no longer works.");
+        toast("Sharing stopped. The old link no longer works.");
       } else {
         setRevokeError(fail(response, "We couldn't stop sharing. Please try again."));
       }
@@ -183,15 +176,8 @@ export function ShareControls({ id, initialUrl }: ShareControlsProps) {
         </Button>
       )}
 
-      {/* Always in the page (live regions must exist before their text changes). */}
-      <p role="status" className="-mt-2 min-h-5 text-sm font-semibold text-lime">
-        {status}
-      </p>
       {error && (
-        <p
-          role="alert"
-          className="-mt-4 w-fit rounded-full bg-surface px-3 py-1 text-sm text-danger"
-        >
+        <p role="alert" className="w-fit rounded-full bg-surface px-3 py-1 text-sm text-danger">
           {error}
         </p>
       )}

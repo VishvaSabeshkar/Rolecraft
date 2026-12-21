@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { toast } from "@/lib/toast";
 
 // A round trash-icon button that opens a confirm dialog; only "Delete" inside it sends the request.
 export function DeleteAnalysisButton({ id, title }: { id: string; title: string }) {
@@ -22,8 +23,11 @@ export function DeleteAnalysisButton({ id, title }: { id: string; title: string 
     try {
       const response = await fetch(`/api/analyses/${id}`, { method: "DELETE" });
       // 404 = already gone (e.g. deleted in another tab): the result the user wanted.
+      // The toaster lives in the private layout, which stays mounted, so the toast survives
+      // the move to /history.
       if (response.ok || response.status === 404) {
-        router.replace("/history?deleted=1");
+        toast("Analysis deleted.");
+        router.replace("/history");
         router.refresh();
         return;
       }

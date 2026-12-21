@@ -14,11 +14,10 @@ export const metadata: Metadata = {
   title: "History | RoleCraft",
 };
 
-// ?deleted=1 is added after a delete, so the page can confirm it (also read out by screen readers).
-export default async function HistoryPage({ searchParams }: PageProps<"/history">) {
+export default async function HistoryPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const [items, { deleted }] = await Promise.all([listAnalyses(user.id), searchParams]);
+  const items = await listAnalyses(user.id);
 
   return (
     <main className="flex flex-col gap-8">
@@ -36,14 +35,6 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
         // Two or more analyses: the score trend replaces the photo.
         aside={items.length >= 2 ? <ScoreTrend items={items} /> : undefined}
       />
-
-      <p role="status" className="empty:hidden">
-        {deleted === "1" && (
-          <span className="inline-flex animate-fade-in rounded-full border-[1.5px] border-emerald bg-surface px-4 py-2 text-sm font-semibold text-success motion-reduce:animate-none">
-            Analysis deleted.
-          </span>
-        )}
-      </p>
 
       {items.length > 0 ? (
         <HistoryList

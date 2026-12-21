@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AppHeader } from "@/components/app/AppHeader";
 import { Aurora } from "@/components/ui/Aurora";
+import { Toaster } from "@/components/ui/Toaster";
 import { getCurrentUser } from "@/lib/services/auth";
 
 // Every private page inherits this: kept out of search results (PRD §6).
@@ -19,6 +20,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       <Aurora className="fixed inset-0" />
       <AppHeader user={user} />
       {children}
+      <Toaster />
     </div>
   );
 }

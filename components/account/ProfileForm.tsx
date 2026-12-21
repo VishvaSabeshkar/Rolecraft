@@ -6,6 +6,7 @@ import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { AVATAR_EMOJIS } from "@/lib/avatar";
+import { toast } from "@/lib/toast";
 import { SettingsRow } from "./SettingsRow";
 
 type ProfileFormProps = { name: string; avatar: string };
@@ -18,14 +19,12 @@ export function ProfileForm({ name, avatar }: ProfileFormProps) {
   const router = useRouter();
   const [chosen, setChosen] = useState(avatar);
   const [pending, setPending] = useState(false);
-  const [status, setStatus] = useState("");
   const [error, setError] = useState<ApiError | null>(null);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     setPending(true);
-    setStatus("");
     setError(null);
     try {
       const response = await fetch("/api/account", {
@@ -34,7 +33,7 @@ export function ProfileForm({ name, avatar }: ProfileFormProps) {
         body: JSON.stringify({ name: form.get("name"), avatar: chosen }),
       });
       if (response.ok) {
-        setStatus("Saved.");
+        toast("Profile saved.");
         router.refresh();
       } else if (response.status === 401) {
         router.replace("/login");
@@ -94,17 +93,12 @@ export function ProfileForm({ name, avatar }: ProfileFormProps) {
             error={error?.fields?.name}
           />
         </fieldset>
-        <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" variant="primary" disabled={pending}>
-            <span className="mr-2 inline-flex" aria-hidden>
-              <Avatar emoji={chosen} size="xs" />
-            </span>
-            {pending ? "Saving…" : "Save profile"}
-          </Button>
-          <p role="status" className="text-sm font-semibold text-success">
-            {status}
-          </p>
-        </div>
+        <Button type="submit" variant="primary" disabled={pending} className="self-start">
+          <span className="mr-2 inline-flex" aria-hidden>
+            <Avatar emoji={chosen} size="xs" />
+          </span>
+          {pending ? "Saving…" : "Save profile"}
+        </Button>
         {error && !error.fields && (
           <p role="alert" className="text-sm text-danger">
             {error.message}
