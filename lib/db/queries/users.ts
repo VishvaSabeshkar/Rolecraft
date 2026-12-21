@@ -100,3 +100,10 @@ export async function bumpTokenVersion(id: string) {
   if (!row) throw new Error("User not found");
   return row.tokenVersion;
 }
+
+// Your data → delete account. ON DELETE CASCADE removes the user's analyses, share links
+// and daily usage rows with it (database.md §2). false if there was no such user.
+export async function deleteUserById(id: string) {
+  const deleted = await db.delete(users).where(eq(users.id, id)).returning({ id: users.id });
+  return deleted.length > 0;
+}

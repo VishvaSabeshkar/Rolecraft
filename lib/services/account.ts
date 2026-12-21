@@ -3,6 +3,7 @@ import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import type { Session } from "@/lib/auth/session";
 import {
   bumpTokenVersion,
+  deleteUserById,
   findPasswordHashById,
   findUserCreatedAt,
   updatePasswordHash,
@@ -11,9 +12,14 @@ import {
 import { AppError } from "@/lib/errors";
 import { hashIp } from "@/lib/security/hmac";
 import { forgiveAttempt, startAttempt } from "@/lib/security/rate-limit";
-import type { ChangePasswordInput, ProfileInput } from "@/lib/validation/account";
-import { listAnalyses } from "./analysis";
-import { listShareLinks } from "./share";
+import type {
+  ChangePasswordInput,
+  DeleteAccountInput,
+  ProfileInput,
+} from "@/lib/validation/account";
+import { exportAnalyses, listAnalyses, type Analysis } from "./analysis";
+import type { PublicUser } from "./auth";
+import { listShareLinks, type ActiveShareLink } from "./share";
 
 export type AccountOverview = {
   memberSince: string | null;
@@ -51,17 +57,7 @@ export async function changePassword(
   input: ChangePasswordInput,
   ip: string,
 ): Promise<Session> {
-  const attemptId = await startAttempt({ kind: "reauth", userId, ipHash: hashIp(ip) });
-
-  const passwordHash = await findPasswordHashById(userId);
-  if (!(await verifyPassword(input.currentPassword, passwordHash))) {
-    // 400, not 401: the user IS logged in, they just typed the wrong current password.
-    throw new AppError("VALIDATION_ERROR", 400, "Please check the form.", {
-      details: { fields: { currentPassword: "That isn't your current password." } },
-    });
-  }
-
-  await forgiveAttempt(attemptId);
+  await confirmPassword(userId, input.currentPassword, ip, "currentPassword");
   const tokenVersion = await updatePasswordHash(userId, await hashPassword(input.newPassword));
   return { userId, tokenVersion };
 }
@@ -70,4 +66,57 @@ export async function changePassword(
 export async function logOutOtherDevices(userId: string): Promise<Session> {
   const tokenVersion = await bumpTokenVersion(userId);
   return { userId, tokenVersion };
+}
+
+// Delete account. Same password check and limit as changing the password. The cascade
+// takes the analyses, share links and usage rows with it; the route then clears the cookie.
+export async function deleteAccount(
+  userId: string,
+  input: DeleteAccountInput,
+  ip: string,
+): Promise<void> {
+  await confirmPassword(userId, input.password, ip, "password");
+  await deleteUserById(userId);
+}
+
+export type DataExport = {
+  exportedAt: string;
+  profile: { name: string; email: string; avatar: string | null; memberSince: string | null };
+  analyses: Analysis[];
+  sharedLinks: Pick<ActiveShareLink, "jobTitle" | "url" | "createdAt">[];
+};
+
+// Your data → download: everything RoleCraft keeps about you, as one object.
+// (Never the password hash, the token version or internal ids of other tables.)
+export async function getDataExport(user: PublicUser): Promise<DataExport> {
+  const [createdAt, analyses, links] = await Promise.all([
+    findUserCreatedAt(user.id),
+    exportAnalyses(user.id),
+    listShareLinks(user.id),
+  ]);
+  return {
+    exportedAt: new Date().toISOString(),
+    profile: {
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar,
+      memberSince: createdAt?.toISOString() ?? null,
+    },
+    analyses,
+    sharedLinks: links.map(({ jobTitle, url, createdAt }) => ({ jobTitle, url, createdAt })),
+  };
+}
+
+// Re-entering the password (change password, delete account). Wrong guesses count toward the
+// reauth limit: 5 per 15 minutes per user. A correct password removes its own attempt.
+// 400, not 401: the user IS logged in, they just typed the wrong password.
+async function confirmPassword(userId: string, password: string, ip: string, field: string) {
+  const attemptId = await startAttempt({ kind: "reauth", userId, ipHash: hashIp(ip) });
+  const passwordHash = await findPasswordHashById(userId);
+  if (!(await verifyPassword(password, passwordHash))) {
+    throw new AppError("VALIDATION_ERROR", 400, "Please check the form.", {
+      details: { fields: { [field]: "That isn't your current password." } },
+    });
+  }
+  await forgiveAttempt(attemptId);
 }

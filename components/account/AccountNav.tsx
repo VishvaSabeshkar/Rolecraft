@@ -16,10 +16,18 @@ const ITEMS = [
     label: "Security",
     icon: "M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z",
   },
+  {
+    href: "/account/sharing",
+    label: "Shared links",
+    icon: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  },
+  {
+    href: "/account/data",
+    label: "Your data",
+    icon: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3Zm0 0v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+  },
 ] as const;
 
-// The "bite" tab: white, flat on the right, with two small curved corners made from
-// box-shadows on ::before/::after, so it looks cut out of the dark sidebar.
 const BITE =
   "before:pointer-events-none before:absolute before:-top-5 before:right-0 before:size-5 before:rounded-br-[20px] before:shadow-[6px_6px_0_6px_var(--color-surface)] before:content-[''] after:pointer-events-none after:absolute after:right-0 after:-bottom-5 after:size-5 after:rounded-tr-[20px] after:shadow-[6px_-6px_0_6px_var(--color-surface)] after:content-['']";
 

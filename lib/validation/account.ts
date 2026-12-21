@@ -28,3 +28,10 @@ export const changePasswordSchema = z
   });
 
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+// DELETE /api/account. The password proves it's really you before anything is deleted.
+export const deleteAccountSchema = z.object({
+  password: z.string("Enter your password.").min(1, "Enter your password."),
+});
+
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;

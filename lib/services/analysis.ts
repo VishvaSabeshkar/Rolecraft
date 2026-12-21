@@ -5,6 +5,7 @@ import {
   deleteAnalysisForUser,
   deleteOldAnalyses,
   findAnalysesByUser,
+  findFullAnalysesByUser,
   findAnalysisForUser,
   insertAnalysis,
 } from "@/lib/db/queries/analyses";
@@ -83,6 +84,11 @@ export async function analyze(
     analysis: withIsoDate(saved),
     usage: toUsage(slot.day, slot.count),
   };
+}
+// Read by /account/data for the download: every analysis in full, newest first.
+export async function exportAnalyses(userId: string): Promise<Analysis[]> {
+  const rows = await findFullAnalysesByUser(userId);
+  return rows.map(withIsoDate);
 }
 
 // Read by /history (pages read through services, not the API). Newest first.

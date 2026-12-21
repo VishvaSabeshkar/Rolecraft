@@ -64,3 +64,12 @@ export async function deleteOldAnalyses(keepMonths: number): Promise<void> {
     .delete(analyses)
     .where(lt(analyses.createdAt, sql`now() - make_interval(months => ${keepMonths}::int)`));
 }
+
+// Your data → download: every analysis of this user with all its public columns, newest first.
+export async function findFullAnalysesByUser(userId: string) {
+  return db
+    .select(publicColumns)
+    .from(analyses)
+    .where(eq(analyses.userId, userId))
+    .orderBy(desc(analyses.createdAt));
+}
