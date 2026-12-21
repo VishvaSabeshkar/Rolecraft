@@ -24,9 +24,14 @@ function hrefFor(pathname: string): string | null {
 // It moves on click (feels instant); aria-current still follows the real URL.
 export function AppNav() {
   const pathname = usePathname();
-  const [clicked, setClicked] = useState<{ href: string; from: string } | null>(null);
+  const [clicked, setClicked] = useState<string | null>(null);
+  const [lastPath, setLastPath] = useState(pathname);
+  if (pathname !== lastPath) {
+    setLastPath(pathname);
+    setClicked(null);
+  }
   const current = hrefFor(pathname);
-  const shown = clicked && clicked.from === pathname ? clicked.href : current;
+  const shown = clicked ?? current;
   const index = LINKS.findIndex(({ href }) => href === shown);
 
   return (
@@ -49,7 +54,7 @@ export function AppNav() {
             <Link
               href={href}
               aria-current={href === current ? "page" : undefined}
-              onClick={() => setClicked({ href, from: pathname })}
+              onClick={() => setClicked(href)}
               className={`inline-flex h-11 w-full items-center justify-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald motion-reduce:transition-none sm:px-6 sm:text-sm ${href === shown ? "text-night" : "text-ink-muted hover:text-ink"}`}
             >
               {short ? (

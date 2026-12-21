@@ -68,7 +68,6 @@ export async function updateUserProfile(id: string, changes: { name?: string; av
   await db.update(users).set(changes).where(eq(users.id, id));
 }
 
-
 // Security → change password: the current hash, to check the password typed in.
 export async function findPasswordHashById(id: string) {
   const [row] = await db
