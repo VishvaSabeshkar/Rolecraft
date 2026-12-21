@@ -33,6 +33,12 @@ export type Analysis = {
   createdAt: string;
 };
 
+// What the result view shows. Also all a public share link shows: no id, date or owner.
+export type AnalysisReport = Pick<
+  Analysis,
+  "jobTitle" | "score" | "matchedSkills" | "missingSkills" | "tips"
+>;
+
 // One row of the history list: no skills or tips needed there.
 export type AnalysisSummary = Pick<Analysis, "id" | "jobTitle" | "score" | "createdAt">;
 
