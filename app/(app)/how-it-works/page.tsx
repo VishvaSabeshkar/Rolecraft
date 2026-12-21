@@ -233,7 +233,11 @@ export default async function HowItWorksPage() {
       </section>
 
       {/* 6 · Privacy promises as an open strip (no cards). */}
-      <section aria-labelledby="privacy-heading" className="flex flex-col gap-6">
+      <section
+        id="your-data"
+        aria-labelledby="privacy-heading"
+        className="flex scroll-mt-28 flex-col gap-6"
+      >
         <h2 id="privacy-heading" className="text-center text-2xl font-semibold tracking-tight">
           Your data stays yours
         </h2>

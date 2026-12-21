@@ -151,7 +151,7 @@ export function AnalyzeForm({ name, initialUsage }: { name: string; initialUsage
           <p className="text-xs text-ink-muted">
             Don&apos;t paste phone numbers, addresses or ID numbers. Text is processed by Google
             Gemini and is not saved by RoleCraft.{" "}
-            <Link href="/privacy" className="text-link underline underline-offset-2">
+            <Link href="/how-it-works#your-data" className="text-link underline underline-offset-2">
               How we handle your data
             </Link>
           </p>
