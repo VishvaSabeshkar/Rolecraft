@@ -17,7 +17,9 @@ import {
 } from "@/lib/validation/analyze";
 import { AnalysisResult } from "./AnalysisResult";
 import { AnalysisSkeleton } from "./AnalysisSkeleton";
+import { CvFileUpload } from "./CvFileUpload";
 import { DashboardHero } from "./DashboardHero";
+import { HowItWorks } from "./HowItWorks";
 import { UsedUpState } from "./UsedUpState";
 
 type ApiError = { code: string; message: string; fields?: Record<string, string> };
@@ -36,6 +38,7 @@ export function AnalyzeForm({ name, initialUsage }: { name: string; initialUsage
   const [error, setError] = useState<ApiError | null>(null);
   const [analysis, setAnalysis] = useState<Analysis | null>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const cvBox = useRef<HTMLTextAreaElement>(null);
   const usedUp = usage.used >= usage.limit;
   const showGeneralError = error && !Object.keys(error.fields ?? {}).length;
 
@@ -89,8 +92,9 @@ export function AnalyzeForm({ name, initialUsage }: { name: string; initialUsage
     setLengths((current) => ({ ...current, [name]: e.target.value.length }));
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-8">
       <DashboardHero name={name} usage={usage} />
+      <HowItWorks />
       {usedUp ? (
         <UsedUpState />
       ) : (
@@ -114,15 +118,24 @@ export function AnalyzeForm({ name, initialUsage }: { name: string; initialUsage
               error={error?.fields?.jobTitle}
             />
             <div className="grid gap-6 lg:grid-cols-2">
-              <Textarea
-                label="Your CV"
-                name="cvText"
-                placeholder="Paste the text of your CV here…"
-                length={lengths.cvText}
-                max={CV_MAX}
-                onChange={countLength("cvText")}
-                error={error?.fields?.cvText}
-              />
+              <div className="flex flex-col gap-3">
+                <Textarea
+                  ref={cvBox}
+                  label="Your CV"
+                  name="cvText"
+                  placeholder="Paste the text of your CV here…"
+                  length={lengths.cvText}
+                  max={CV_MAX}
+                  onChange={countLength("cvText")}
+                  error={error?.fields?.cvText}
+                />
+                <CvFileUpload
+                  onText={(text) => {
+                    if (cvBox.current) cvBox.current.value = text;
+                    setLengths((current) => ({ ...current, cvText: text.length }));
+                  }}
+                />
+              </div>
               <Textarea
                 label="Job description"
                 name="jobDescription"
