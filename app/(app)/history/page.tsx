@@ -4,7 +4,9 @@ import photo from "@/assets/history-hero.webp";
 import { HistoryEmpty } from "@/components/history/HistoryEmpty";
 import { HistoryList } from "@/components/history/HistoryList";
 import { HistoryStats } from "@/components/history/HistoryStats";
+import { ScoreTrend } from "@/components/history/ScoreTrend";
 import { Highlight, PageHero } from "@/components/ui/PageHero";
+import { formatColomboDateTime } from "@/lib/format";
 import { listAnalyses } from "@/lib/services/analysis";
 import { getCurrentUser } from "@/lib/services/auth";
 
@@ -19,7 +21,7 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
   const [items, { deleted }] = await Promise.all([listAnalyses(user.id), searchParams]);
 
   return (
-    <main className="flex flex-col gap-4">
+    <main className="flex flex-col gap-8">
       <PageHero
         priority
         photo={photo}
@@ -31,6 +33,8 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
         }
         description="Every analysis in one place. Revisit past matches, watch your scores grow, and keep moving towards your next role."
         meta={<HistoryStats items={items} />}
+        // Two or more analyses: the score trend replaces the photo.
+        aside={items.length >= 2 ? <ScoreTrend items={items} /> : undefined}
       />
 
       <p role="status" className="empty:hidden">
@@ -41,7 +45,13 @@ export default async function HistoryPage({ searchParams }: PageProps<"/history"
         )}
       </p>
 
-      {items.length > 0 ? <HistoryList items={items} /> : <HistoryEmpty />}
+      {items.length > 0 ? (
+        <HistoryList
+          items={items.map((item) => ({ ...item, date: formatColomboDateTime(item.createdAt) }))}
+        />
+      ) : (
+        <HistoryEmpty />
+      )}
     </main>
   );
 }
