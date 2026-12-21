@@ -10,6 +10,7 @@ type NavLink = { href: string; label: string; short?: string };
 const LINKS: readonly NavLink[] = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/history", label: "History" },
+  { href: "/how-it-works", label: "How it works", short: "Guide" },
 ];
 
 function hrefFor(pathname: string): string | null {

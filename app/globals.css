@@ -108,3 +108,17 @@
     @apply bg-canvas text-ink antialiased;
   }
 }
+
+/* A wavy bottom edge cut out of a panel (How it works header). Two mask layers:
+   a solid block for everything but the last 4rem, and our wave shape for the last 4rem.
+   Cut, not painted, so the panel's own glow runs into the wave and the page shows around it. */
+@utility mask-wave {
+  mask-image:
+    linear-gradient(#000, #000),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 80' preserveAspectRatio='none'%3E%3Cpath d='M0 40 C 150 90, 300 0, 450 40 S 750 90, 900 40 S 1100 0, 1200 40 V0 H0 Z'/%3E%3C/svg%3E");
+  mask-size:
+    100% calc(100% - 4rem + 1px),
+    100% 4rem;
+  mask-position: top, bottom;
+  mask-repeat: no-repeat;
+}
