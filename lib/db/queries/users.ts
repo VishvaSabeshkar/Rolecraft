@@ -1,5 +1,5 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db/client";
 import { users } from "@/lib/db/schema";
 
@@ -66,4 +66,38 @@ export async function findUserCreatedAt(id: string) {
 // Profile edits (name and/or avatar). Only the fields that were sent are changed.
 export async function updateUserProfile(id: string, changes: { name?: string; avatar?: string }) {
   await db.update(users).set(changes).where(eq(users.id, id));
+}
+
+
+// Security → change password: the current hash, to check the password typed in.
+export async function findPasswordHashById(id: string) {
+  const [row] = await db
+    .select({ passwordHash: users.passwordHash })
+    .from(users)
+    .where(eq(users.id, id))
+    .limit(1);
+  return row?.passwordHash ?? null;
+}
+
+// Saves a new password hash and bumps token_version in the same statement, so every
+// session made before this moment stops working. Returns the new version.
+export async function updatePasswordHash(id: string, passwordHash: string) {
+  const [row] = await db
+    .update(users)
+    .set({ passwordHash, tokenVersion: sql`${users.tokenVersion} + 1` })
+    .where(eq(users.id, id))
+    .returning({ tokenVersion: users.tokenVersion });
+  if (!row) throw new Error("User not found");
+  return row.tokenVersion;
+}
+
+// Security → log out other devices: bump token_version only. Returns the new version.
+export async function bumpTokenVersion(id: string) {
+  const [row] = await db
+    .update(users)
+    .set({ tokenVersion: sql`${users.tokenVersion} + 1` })
+    .where(eq(users.id, id))
+    .returning({ tokenVersion: users.tokenVersion });
+  if (!row) throw new Error("User not found");
+  return row.tokenVersion;
 }

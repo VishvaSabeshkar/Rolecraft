@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { AVATAR_EMOJIS } from "@/lib/avatar";
-import { nameSchema } from "./auth";
+import { nameSchema, newPasswordSchema } from "./auth";
 
 // PATCH /api/account. Send the name, the avatar, or both.
 // The avatar must be one of our 16 emojis: anything else (text, a URL, a long string) is refused.
@@ -12,3 +12,19 @@ export const profileSchema = z
   .refine((value) => value.name !== undefined || value.avatar !== undefined, "Nothing to change.");
 
 export type ProfileInput = z.infer<typeof profileSchema>;
+
+// POST /api/account/password. The confirm box is checked in the browser only:
+// the server needs the current password (to prove it's you) and the new one.
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string("Enter your current password.")
+      .min(1, "Enter your current password."),
+    newPassword: newPasswordSchema,
+  })
+  .refine((value) => value.newPassword !== value.currentPassword, {
+    path: ["newPassword"],
+    message: "Choose a password that's different from your current one.",
+  });
+
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;

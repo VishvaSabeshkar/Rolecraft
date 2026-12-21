@@ -10,6 +10,11 @@ const ITEMS = [
     label: "Profile",
     icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0",
   },
+  {
+    href: "/account/security",
+    label: "Security",
+    icon: "M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z",
+  },
 ] as const;
 
 // Account sidebar links. Desktop: the current item is a white tab that "bites" into the white
