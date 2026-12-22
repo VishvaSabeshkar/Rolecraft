@@ -26,6 +26,9 @@ export default defineConfig({
     // Saved only for failed tests: a recording of every click, to open with
     // "npx playwright show-trace".
     trace: "retain-on-failure",
+    // Lets a computer without a graphics card (like GitHub's) draw the landing page's 3D with
+    // the processor. Slow, but fine for tests.
+    launchOptions: { args: ["--enable-unsafe-swiftshader"] },
   },
   // The real production build with the fake AI and the test database.
   webServer: {
