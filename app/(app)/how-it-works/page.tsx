@@ -26,7 +26,7 @@ const FAQ = [
   },
   {
     q: "Is my CV saved anywhere?",
-    a: "No. Your CV and the job advert are sent to the AI once to make your result, then thrown away. RoleCraft only keeps the result: the job title, score, skills and tips.",
+    a: "Not by RoleCraft. We only keep the result: the job title, score, skills and tips. Google's AI reads your text to make it, and on the free plan Google may keep and use that text, so leave out personal details.",
   },
   {
     q: "Can I upload my CV as a file?",
@@ -243,7 +243,7 @@ export default async function HowItWorksPage() {
         </h2>
         <ul className="grid gap-6 border-y border-line/80 py-8 text-center sm:grid-cols-4 sm:divide-x sm:divide-line/80">
           {[
-            ["🔒", "CV never stored", "Used once for your result"],
+            ["🔒", "We don't keep your CV", "Google's AI reads it for your result"],
             ["💻", "Files stay local", "A .docx is read in your browser"],
             ["🙈", "No names on links", "Shared pages show the result only"],
             ["🗑️", "Delete any time", "Or after 12 months, automatically"],
