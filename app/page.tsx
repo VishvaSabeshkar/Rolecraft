@@ -13,6 +13,7 @@ import {
 } from "@/components/landing/FlatArt";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { SectionLink } from "@/components/landing/SectionLink";
+import { StoryStage } from "@/components/landing/StoryStage";
 import { Aurora } from "@/components/ui/Aurora";
 import { buttonClass } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/PageHero";
@@ -52,69 +53,71 @@ export default function HomePage() {
             match
           </span>
         </div>
-        <Section art={<HeroArt />}>
-          <h1 className="text-5xl leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-6xl lg:text-7xl">
-            Match your CV to <Highlight>any job</Highlight>
-          </h1>
-          <p className={TEXT}>
-            Paste your CV and a job description. In about a minute you get a match score, your
-            missing skills and 3 tips.
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <AnalyzeLink />
-            <SectionLink to="how-it-works" className={buttonClass("secondary", "h-12 text-base")}>
-              See how it works
-            </SectionLink>
-          </div>
-          <p className="text-sm text-ink-muted">Free account, 2 analyses a day.</p>
-        </Section>
-
-        <Section id="how-it-works" textRight art={<PasteArt />}>
-          <h2 className={HEADING}>Paste your CV and the job description</h2>
-          <p className={TEXT}>
-            Copy in the text, or pick a Word file and your browser reads it for you. For a fair CV
-            and job description match, include the whole advert, requirements and all.
-          </p>
-        </Section>
-
-        <Section textRight art={<ScanArt />}>
-          <h2 className={HEADING}>Find the missing skills in your CV</h2>
-          <p className={TEXT}>
-            Google&apos;s Gemini AI reads both side by side. It looks for evidence, not just
-            matching words, then sorts the skills into the ones you show and the ones the job still
-            wants.
-          </p>
-        </Section>
-
-        <Section id="match-score" art={<ScoreArt />}>
-          <h2 className={HEADING}>Get your resume match score</h2>
-          <p className={TEXT}>
-            One number out of 100, and 3 tips to tailor your CV to the job description.
-          </p>
-          <div className="max-w-md border-l-2 border-emerald pl-5">
-            <h3 className="font-semibold">Is this an ATS CV checker?</h3>
-            <p className="mt-1 text-pretty text-ink-muted">
-              Not exactly. Employers use many different ATS programs, and RoleCraft doesn&apos;t
-              copy any of them. It shows how well your CV covers one job, so you can close the gaps
-              before you apply.
+        <StoryStage>
+          <Section art={<HeroArt />}>
+            <h1 className="text-5xl leading-[1.02] font-semibold tracking-[-0.045em] text-balance sm:text-6xl lg:text-7xl">
+              Match your CV to <Highlight>any job</Highlight>
+            </h1>
+            <p className={TEXT}>
+              Paste your CV and a job description. In about a minute you get a match score, your
+              missing skills and 3 tips.
             </p>
-          </div>
-        </Section>
+            <div className="flex flex-wrap items-center gap-3">
+              <AnalyzeLink />
+              <SectionLink to="how-it-works" className={buttonClass("secondary", "h-12 text-base")}>
+                See how it works
+              </SectionLink>
+            </div>
+            <p className="text-sm text-ink-muted">Free account, 2 analyses a day.</p>
+          </Section>
 
-        <Section id="your-data" art={<LockArt />}>
-          <h2 className={HEADING}>We keep your result, not your CV</h2>
-          <p className={TEXT}>
-            Your result stays private unless you share its link, and you can delete it any time.
-            Google&apos;s AI does read your text and may keep it, so take out your name, phone and
-            address first.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <AnalyzeLink />
-            <Link href="/privacy" className={LINK}>
-              How we handle your data
-            </Link>
-          </div>
-        </Section>
+          <Section id="how-it-works" textRight art={<PasteArt />}>
+            <h2 className={HEADING}>Paste your CV and the job description</h2>
+            <p className={TEXT}>
+              Copy in the text, or pick a Word file and your browser reads it for you. For a fair CV
+              and job description match, include the whole advert, requirements and all.
+            </p>
+          </Section>
+
+          <Section textRight art={<ScanArt />}>
+            <h2 className={HEADING}>Find the missing skills in your CV</h2>
+            <p className={TEXT}>
+              Google&apos;s Gemini AI reads both side by side. It looks for evidence, not just
+              matching words, then sorts the skills into the ones you show and the ones the job
+              still wants.
+            </p>
+          </Section>
+
+          <Section id="match-score" art={<ScoreArt />}>
+            <h2 className={HEADING}>Get your resume match score</h2>
+            <p className={TEXT}>
+              One number out of 100, and 3 tips to tailor your CV to the job description.
+            </p>
+            <div className="max-w-md border-l-2 border-emerald pl-5">
+              <h3 className="font-semibold">Is this an ATS CV checker?</h3>
+              <p className="mt-1 text-pretty text-ink-muted">
+                Not exactly. Employers use many different ATS programs, and RoleCraft doesn&apos;t
+                copy any of them. It shows how well your CV covers one job, so you can close the
+                gaps before you apply.
+              </p>
+            </div>
+          </Section>
+
+          <Section id="your-data" art={<LockArt />}>
+            <h2 className={HEADING}>We keep your result, not your CV</h2>
+            <p className={TEXT}>
+              Your result stays private unless you share its link, and you can delete it any time.
+              Google&apos;s AI does read your text and may keep it, so take out your name, phone and
+              address first.
+            </p>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+              <AnalyzeLink />
+              <Link href="/privacy" className={LINK}>
+                How we handle your data
+              </Link>
+            </div>
+          </Section>
+        </StoryStage>
       </main>
 
       <footer className="border-t border-line/80 bg-canvas/70">
@@ -140,7 +143,9 @@ export default function HomePage() {
 }
 
 // One part of the story: text on one side, picture on the other. On phones the picture
-// goes below the text. A section with an id can be reached with a SectionLink.
+// goes below the text. A section with an id can be reached with a SectionLink. With 3D
+// on, each section is taller than the screen and its text sticks for
+// a while, so the card has time to move; the 2D picture then hides behind the 3D card.
 type SectionProps = { id?: string; textRight?: boolean; art: ReactNode; children: ReactNode };
 
 function Section({ id, textRight = false, art, children }: SectionProps) {
@@ -148,13 +153,19 @@ function Section({ id, textRight = false, art, children }: SectionProps) {
     <section
       id={id}
       tabIndex={id ? -1 : undefined}
-      className="outline-none flex scroll-mt-16 items-center py-14 md:min-h-dvh md:scroll-mt-0 md:py-24"
+      className="outline-none relative scroll-mt-16 md:scroll-mt-0 md:group-not-data-[mode=flat]/story:h-[160vh]"
     >
-      <div className="mx-auto grid w-full max-w-content items-center gap-10 px-4 sm:px-6 md:grid-cols-2 md:gap-16">
-        <div className={`flex flex-col items-start gap-5 ${textRight ? "md:order-2 md:pl-8" : ""}`}>
-          {children}
+      <div className="flex items-center py-14 md:min-h-dvh md:py-24 md:group-not-data-[mode=flat]/story:sticky md:group-not-data-[mode=flat]/story:top-0">
+        <div className="mx-auto grid w-full max-w-content items-center gap-10 px-4 sm:px-6 md:grid-cols-2 md:gap-16">
+          <div
+            className={`flex flex-col items-start gap-5 ${textRight ? "md:order-2 md:pl-8" : ""}`}
+          >
+            {children}
+          </div>
+          <div className="transition-opacity duration-300 group-data-[mode=3d]/story:opacity-0">
+            {art}
+          </div>
         </div>
-        <div>{art}</div>
       </div>
     </section>
   );
