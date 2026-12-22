@@ -20,9 +20,25 @@ function sameTarget(attempt: Attempt) {
   }
 }
 
-// Saves the attempt and clears rows older than 24 hours, in one request to Neon.
+// The same target as sameTarget() above, as text.
+function lockName(attempt: Attempt): string {
+  switch (attempt.kind) {
+    case "login":
+      return `login:${attempt.email}`;
+    case "signup":
+      return `signup:${attempt.ipHash}`;
+    case "reauth":
+      return `reauth:${attempt.userId}`;
+  }
+}
+
+// Saves the attempt and clears rows older than 24 hours, in one transaction.
 export async function insertAttempt(attempt: Attempt): Promise<number> {
-  const [, rows] = await db.batch([
+  const [, , rows] = await db.batch([
+    // Attempts on the same target are saved one after another. Without this, an attempt that is
+    // still being saved is invisible to the next count, so extra parallel guesses get through.
+    // The lock ends with the transaction; other emails, IPs and users don't wait for it.
+    db.execute(sql`select pg_advisory_xact_lock(hashtextextended(${lockName(attempt)}, 0))`),
     db.delete(loginAttempts).where(sql`${loginAttempts.createdAt} < now() - interval '24 hours'`),
     db.insert(loginAttempts).values(attempt).returning({ id: loginAttempts.id }),
   ]);
