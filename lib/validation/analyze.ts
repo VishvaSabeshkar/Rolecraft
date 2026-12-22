@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod";
 
 // Shared by the form (character counters) and the API (the real check).
 export const JOB_TITLE_MAX = 120;
