@@ -1,0 +1,88 @@
+name: CI
+
+# Runs on every push to any branch.
+on: push
+
+# The jobs only need to read the code.
+permissions:
+  contents: read
+
+# Pushes to the same branch wait for each other, so a run always gets to delete its test accounts.
+concurrency:
+  group: ci-${{ github.ref }}
+
+jobs:
+  check:
+    name: Code check and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+
+      # The app refuses to start without its settings. This job never uses them for real,
+      # so the secrets are random and the database address leads nowhere.
+      - name: Make throwaway settings
+        run: |
+          {
+            echo "DATABASE_URL=postgresql://ci:ci@localhost:1/ci?sslmode=require"
+            echo "JWT_SECRET=$(openssl rand -base64 32)"
+            echo "HMAC_SECRET=$(openssl rand -base64 32)"
+            echo "GEMINI_API_KEY=not-a-real-key"
+            echo "GEMINI_MODEL=not-a-real-model"
+            echo "APP_URL=http://localhost:3000"
+          } >> "$GITHUB_ENV"
+
+      # Fails on high and critical problems only. The known moderate ones are in drizzle-kit,
+      # which never runs on the live site.
+      - name: Known security problems in packages
+        run: npm audit --audit-level=high
+      - name: Types
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Formatting
+        run: npx prettier --check .
+      - name: Unit tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+
+  test:
+    name: API and browser tests
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # The Neon "test" branch. Everything else the tests need is in tests/test-env.mts.
+      DATABASE_URL: ${{ secrets.TEST_DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+
+      - name: Bring the test database up to date
+        run: npm run db:migrate
+      - name: API tests
+        run: npm run test:integration
+
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Browser tests
+        run: npm run test:e2e
+      # Recordings of the failed tests. Download them from the run's page on GitHub.
+      - name: Save the browser test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore
