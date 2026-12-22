@@ -37,6 +37,12 @@ export const test = base.extend<Fixtures>({
         if (message.type() === "error") problems.push(message.text());
       });
       page.on("pageerror", (error) => problems.push(String(error)));
+      // The console doesn't show every block (a caught eval() stays silent), so ask the page too.
+      await page.addInitScript(() => {
+        document.addEventListener("securitypolicyviolation", (event) => {
+          console.error(`CSP blocked ${event.blockedURI} (${event.effectiveDirective})`);
+        });
+      });
       await provide();
       const allowed = [
         // The browser logs every 4xx answer. Tests check those answers themselves.
