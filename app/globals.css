@@ -122,3 +122,87 @@
   mask-position: top, bottom;
   mask-repeat: no-repeat;
 }
+
+/* The 2D landing pictures (components/landing/FlatArt.tsx) play as you scroll them into view,
+   and in reverse when you scroll back. No JavaScript: the browser ties each animation to the
+   scroll position. Browsers without this feature, and reduced motion, show the finished picture. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .play-from-left,
+    .play-from-right,
+    .play-scan,
+    .play-marker,
+    .play-pop,
+    .play-ring,
+    .play-shackle {
+      animation: play-from-left linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 38%;
+    }
+    .play-from-right {
+      animation-name: play-from-right;
+    }
+    .play-scan {
+      animation-name: play-scan;
+      animation-range: cover 12% cover 34%;
+    }
+    .play-marker {
+      animation-name: play-marker;
+      animation-range: cover 16% cover 30%;
+      transform-box: fill-box;
+      transform-origin: left;
+    }
+    .play-pop {
+      animation-name: play-pop;
+      animation-range: cover 20% cover 32%;
+    }
+    .play-ring {
+      animation-name: play-ring;
+      animation-range: entry 40% cover 24%;
+    }
+    .play-shackle {
+      animation-name: play-shackle;
+      animation-range: cover 18% cover 30%;
+    }
+  }
+}
+
+/* Only the start is written: each animation ends at the element's normal look. */
+@keyframes play-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-40%) rotate(-10deg);
+  }
+}
+@keyframes play-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(40%) rotate(10deg);
+  }
+}
+@keyframes play-scan {
+  from {
+    transform: translateY(-88%);
+  }
+}
+@keyframes play-marker {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes play-pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@keyframes play-ring {
+  from {
+    stroke-dasharray: 0.01 100;
+  }
+}
+@keyframes play-shackle {
+  from {
+    transform: translateY(-14px);
+  }
+}
