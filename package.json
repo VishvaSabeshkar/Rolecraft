@@ -14,7 +14,8 @@
     "test": "vitest run --project unit",
     "test:watch": "vitest --project unit",
     "test:integration": "vitest run --project integration",
-    "db:migrate:test": "node --env-file=.env.test.local node_modules/drizzle-kit/bin.cjs migrate"
+    "db:migrate:test": "node --env-file=.env.test.local node_modules/drizzle-kit/bin.cjs migrate",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@google/genai": "3.11.1",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@next/env": "16.5.3",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "26.6.12",
     "@types/react": "19.3.3",

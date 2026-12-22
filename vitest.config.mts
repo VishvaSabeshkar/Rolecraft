@@ -1,17 +1,6 @@
-import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { parseEnv } from "node:util";
 import { defineConfig } from "vitest/config";
-
-// Fake secrets for tests: 32 bytes of a repeated word. Never used outside the tests.
-const fakeSecret = (word: string) => Buffer.alloc(32, word).toString("base64");
-
-// The Neon "test" branch. On your computer the address is in .env.test.local (never committed);
-// GitHub Actions passes it in as an environment variable. .env.local is never read here.
-const TEST_ENV_FILE = ".env.test.local";
-const testDatabaseUrl = existsSync(TEST_ENV_FILE)
-  ? parseEnv(readFileSync(TEST_ENV_FILE, "utf8")).DATABASE_URL
-  : process.env.DATABASE_URL;
+import { fakeEnv, testDatabaseUrl } from "./tests/test-env.mts";
 
 export default defineConfig({
   resolve: {
@@ -26,14 +15,7 @@ export default defineConfig({
   test: {
     environment: "node",
     // lib/env.ts checks these when a test imports it.
-    env: {
-      JWT_SECRET: fakeSecret("jwt-test"),
-      HMAC_SECRET: fakeSecret("hmac-test"),
-      GEMINI_API_KEY: "not-a-real-key",
-      GEMINI_MODEL: "not-a-real-model",
-      APP_URL: "http://localhost:3000",
-      AI_PROVIDER: "mock",
-    },
+    env: { ...fakeEnv, APP_URL: "http://localhost:3000" },
     projects: [
       {
         extends: true,
@@ -50,8 +32,7 @@ export default defineConfig({
           name: "integration",
           include: ["tests/integration/**/*.test.ts"],
           setupFiles: ["tests/integration/setup.ts"],
-          // The cap is high because every run today shares one counter on the test branch.
-          env: { DATABASE_URL: testDatabaseUrl ?? "", GLOBAL_DAILY_CAP: "100000" },
+          env: { DATABASE_URL: testDatabaseUrl },
           // Real network requests, and Neon may need a moment to wake up.
           testTimeout: 30_000,
           hookTimeout: 30_000,
