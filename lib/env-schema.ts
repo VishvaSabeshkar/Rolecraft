@@ -9,7 +9,12 @@ const secret = (name: string) =>
 export const envSchema = z
   .object({
     DATABASE_URL: z
-      .url({ protocol: /^postgres(ql)?$/, message: "DATABASE_URL must be a postgresql:// URL" })
+      .url({
+        protocol: /^postgres(ql)?$/,
+        message: "DATABASE_URL must be a postgresql:// URL",
+        // Stop here if it isn't a URL: the next check can't read it and would crash.
+        abort: true,
+      })
       // Stops an unencrypted database connection.
       .refine((value) => new URL(value).searchParams.get("sslmode") === "require", {
         message: "DATABASE_URL must include sslmode=require",

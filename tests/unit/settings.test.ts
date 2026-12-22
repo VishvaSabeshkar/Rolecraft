@@ -24,6 +24,12 @@ describe("environment variables", () => {
     ["a short secret", { HMAC_SECRET: "c2hvcnQ=" }, "HMAC_SECRET"],
     ["the same secret used twice", { HMAC_SECRET: secret("one") }, "must be different"],
     ["a database without encryption", { DATABASE_URL: "postgresql://u:p@h/db" }, "sslmode"],
+    ["an empty database address", { DATABASE_URL: "" }, "DATABASE_URL must be"],
+    [
+      "a copied psql command",
+      { DATABASE_URL: "psql 'postgresql://u:p@h/db'" },
+      "DATABASE_URL must be",
+    ],
     ["an address without http", { APP_URL: "rolecraft.example" }, "APP_URL"],
     ["the fake AI in production", { AI_PROVIDER: "mock", VERCEL_ENV: "production" }, "mock"],
   ])("stops the app for %s", (_name, change, message) => {
