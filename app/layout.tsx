@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import { env } from "@/lib/env";
 import "./globals.css";
 
 // next/font downloads Manrope at build time and serves it from our own domain,
@@ -18,9 +19,16 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
 });
 
+// Defaults for every page. Each page sets its own title, and the link preview uses it too.
+// The preview picture is app/opengraph-image.png: Next.js adds it to every page by itself.
 export const metadata: Metadata = {
+  // Turns the picture's path into a full https:// address, which link previews need.
+  metadataBase: new URL(env.APP_URL),
   title: "RoleCraft",
-  description: "Your experience, framed for the role ahead.",
+  description:
+    "Paste your CV and a job description. Get a match score, your missing skills and 3 tips to tailor your CV.",
+  openGraph: { type: "website", siteName: "RoleCraft", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

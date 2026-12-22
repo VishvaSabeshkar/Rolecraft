@@ -1,3 +1,14 @@
+import type { Metadata } from "next";
+
+// What Google shows for RoleCraft. The only page that may appear in search results (PRD §6).
+export const metadata: Metadata = {
+  title: "CV and Job Description Match Score | RoleCraft",
+  description:
+    "Free CV checker: match your CV to a job description, get a resume match score, see the missing skills in your CV and 3 tips to tailor it to the job.",
+  // The one official address, so copies like /?ref=x count as the same page.
+  alternates: { canonical: "/" },
+};
+
 // Temporary page to check fonts and colour tokens. The real landing page is Chapter 8.
 export default function HomePage() {
   return (

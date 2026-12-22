@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 
-// The account pages. More are added as they're built (Shared links, Your data).
+// The account pages, in menu order.
 const ITEMS = [
   {
     href: "/account",
