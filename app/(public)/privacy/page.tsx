@@ -54,11 +54,26 @@ export default function PrivacyPage() {
   return (
     <div className="relative isolate mx-auto flex max-w-content flex-col gap-10 px-4 py-6 sm:px-6 sm:py-8">
       <Aurora className="fixed inset-0" />
-      <header className="flex items-center justify-between gap-4">
+      <header className="flex items-center justify-between gap-2">
         <LogoPill />
-        <Link href="/dashboard" prefetch={false} className={buttonClass("secondary")}>
-          Open RoleCraft
-        </Link>
+        {/* "replace" leaves this page out of the browser history, so Back goes to the page before it. */}
+        <nav aria-label="Main" className="flex items-center gap-1">
+          <Link
+            href="/"
+            replace
+            className="inline-flex h-11 items-center rounded-full px-4 text-sm font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald"
+          >
+            Home
+          </Link>
+          <Link
+            href="/dashboard"
+            replace
+            prefetch={false}
+            className={buttonClass("secondary", "px-5")}
+          >
+            Open RoleCraft
+          </Link>
+        </nav>
       </header>
 
       <main className="flex flex-col gap-14 pb-12">
@@ -178,7 +193,7 @@ export default function PrivacyPage() {
           <Row title="Your choices">
             <p>
               Open{" "}
-              <Link href="/account/data" prefetch={false} className={linkClass}>
+              <Link href="/account/data" replace prefetch={false} className={linkClass}>
                 Your data
               </Link>{" "}
               to download your profile, results and active share links, or to delete the account

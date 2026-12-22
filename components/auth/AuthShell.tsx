@@ -45,6 +45,15 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <div
           className={`flex h-full flex-col gap-6 p-6 sm:p-8 md:absolute md:inset-y-0 md:left-0 md:w-1/2 ${SLIDE} ${isSignup ? "md:translate-x-0" : "md:translate-x-full"}`}
         >
+          <Link
+            href="/"
+            replace
+            className="-mb-4 inline-flex h-11 w-fit md:absolute md:top-8 md:left-8 md:mb-0 items-center gap-2 rounded-full text-sm font-medium text-ink-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald"
+          >
+            <span aria-hidden>←</span>
+            Back to home
+          </Link>
+
           {/* Logo and form sit together in the middle, with one comfortable gap between them. */}
           <div className="flex flex-1 flex-col items-center justify-center gap-7">
             <LogoPill />
@@ -62,6 +71,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
               {copy.question}{" "}
               <Link
                 href={copy.href}
+                replace
                 className="font-semibold text-ink underline underline-offset-4 hover:text-link"
               >
                 {copy.action}

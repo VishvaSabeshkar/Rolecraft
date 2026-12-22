@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import icon from "@/brand/rolecraft-icon.svg";
-import logo from "@/brand/rolecraft-logo-horizontal.svg";
 import stackedLogo from "@/brand/rolecraft-logo-stacked.svg";
 import {
   ArtDefs,
@@ -13,6 +11,8 @@ import {
   ScanArt,
   ScoreArt,
 } from "@/components/landing/FlatArt";
+import { LandingHeader } from "@/components/landing/LandingHeader";
+import { SectionLink } from "@/components/landing/SectionLink";
 import { Aurora } from "@/components/ui/Aurora";
 import { buttonClass } from "@/components/ui/Button";
 import { Highlight } from "@/components/ui/PageHero";
@@ -40,35 +40,7 @@ export default function HomePage() {
       {/* Weaker on phones, where the glow covers the whole screen and text must stay readable. */}
       <Aurora className="fixed inset-0 opacity-50 md:opacity-100" />
       <ArtDefs />
-      {/* The bar floats over the page: the negative margin lets the hero start at the very top. */}
-      <header className="sticky top-3 z-20 mx-auto -mb-17 max-w-content px-4 pt-3 sm:px-6">
-        <div className="flex items-center justify-between gap-2 rounded-full border border-surface/70 bg-surface/75 p-1.5 shadow-card backdrop-blur-xl">
-          <Link
-            href="/"
-            className="inline-flex h-11 items-center rounded-full px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald sm:px-4"
-          >
-            <Image
-              src={logo}
-              alt="RoleCraft home"
-              className="hidden h-7 w-auto sm:block"
-              priority
-            />
-            <Image src={icon} alt="RoleCraft home" className="h-8 w-auto sm:hidden" priority />
-          </Link>
-          <nav aria-label="Main" className="flex items-center gap-1">
-            <Link
-              href="/login"
-              prefetch={false}
-              className="inline-flex h-11 items-center rounded-full px-4 text-sm font-semibold transition-colors hover:bg-well focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald"
-            >
-              Log in
-            </Link>
-            <Link href="/signup" prefetch={false} className={buttonClass("primary")}>
-              Sign up
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <LandingHeader />
 
       <main className="relative pt-16 md:pt-0">
         {/* The big faded word behind the hero. Decorative. */}
@@ -90,14 +62,14 @@ export default function HomePage() {
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <AnalyzeLink />
-            <a href="#paste" className={buttonClass("secondary", "h-12 text-base")}>
+            <SectionLink to="how-it-works" className={buttonClass("secondary", "h-12 text-base")}>
               See how it works
-            </a>
+            </SectionLink>
           </div>
           <p className="text-sm text-ink-muted">Free account, 2 analyses a day.</p>
         </Section>
 
-        <Section id="paste" textRight art={<PasteArt />}>
+        <Section id="how-it-works" textRight art={<PasteArt />}>
           <h2 className={HEADING}>Paste your CV and the job description</h2>
           <p className={TEXT}>
             Copy in the text, or pick a Word file and your browser reads it for you. For a fair CV
@@ -114,7 +86,7 @@ export default function HomePage() {
           </p>
         </Section>
 
-        <Section art={<ScoreArt />}>
+        <Section id="match-score" art={<ScoreArt />}>
           <h2 className={HEADING}>Get your resume match score</h2>
           <p className={TEXT}>
             One number out of 100, and 3 tips to tailor your CV to the job description.
@@ -129,7 +101,7 @@ export default function HomePage() {
           </div>
         </Section>
 
-        <Section art={<LockArt />}>
+        <Section id="your-data" art={<LockArt />}>
           <h2 className={HEADING}>We keep your result, not your CV</h2>
           <p className={TEXT}>
             Your result stays private unless you share its link, and you can delete it any time.
@@ -148,9 +120,6 @@ export default function HomePage() {
       <footer className="border-t border-line/80 bg-canvas/70">
         <div className="mx-auto flex max-w-content flex-col items-center gap-6 px-4 py-10 text-sm text-ink-muted sm:px-6 md:flex-row md:justify-between">
           <Image src={stackedLogo} alt="RoleCraft" className="h-20 w-auto" />
-          <p className="max-w-xs text-center text-pretty md:text-left">
-            A student portfolio project by Sabeshkar. For people aged 18 or over.
-          </p>
           <nav aria-label="Footer" className="flex gap-6">
             <Link href="/privacy" className={LINK}>
               Privacy
@@ -171,14 +140,15 @@ export default function HomePage() {
 }
 
 // One part of the story: text on one side, picture on the other. On phones the picture
-// goes below the text.
+// goes below the text. A section with an id can be reached with a SectionLink.
 type SectionProps = { id?: string; textRight?: boolean; art: ReactNode; children: ReactNode };
 
 function Section({ id, textRight = false, art, children }: SectionProps) {
   return (
     <section
       id={id}
-      className="flex scroll-mt-16 items-center py-14 md:min-h-dvh md:scroll-mt-0 md:py-24"
+      tabIndex={id ? -1 : undefined}
+      className="outline-none flex scroll-mt-16 items-center py-14 md:min-h-dvh md:scroll-mt-0 md:py-24"
     >
       <div className="mx-auto grid w-full max-w-content items-center gap-10 px-4 sm:px-6 md:grid-cols-2 md:gap-16">
         <div className={`flex flex-col items-start gap-5 ${textRight ? "md:order-2 md:pl-8" : ""}`}>

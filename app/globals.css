@@ -206,3 +206,13 @@
     transform: translateY(-14px);
   }
 }
+
+/* The landing header's background: invisible at the top of the page, there after 80px of scroll.
+   Browsers without scroll animations always show it. */
+@utility scroll-frost {
+  @supports (animation-timeline: scroll()) {
+    animation: fade-in linear both;
+    animation-timeline: scroll();
+    animation-range: 0 80px;
+  }
+}
