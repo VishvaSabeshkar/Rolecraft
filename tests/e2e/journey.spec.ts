@@ -9,10 +9,17 @@ test("sign up, analyze, find it in the history, share it, delete it", async ({ p
     await expect(page).toHaveURL("/signup");
   });
 
-  await test.step("sign up", async () => {
+  await test.step("an address that can't receive email is refused", async () => {
     await page.getByLabel("Name").fill("Nimal");
-    await page.getByLabel("Email").fill(newEmail());
+    await page.getByLabel("Email").fill("nimal@example.com");
     await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByText("This address can't receive email.")).toBeVisible();
+    await expect(page).toHaveURL("/signup");
+  });
+
+  await test.step("sign up", async () => {
+    await page.getByLabel("Email").fill(newEmail());
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page).toHaveURL("/dashboard");
     await expect(page.getByText("Hi Nimal")).toBeVisible();

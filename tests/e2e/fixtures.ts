@@ -1,11 +1,13 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { test as base, expect, type Page } from "@playwright/test";
 
 export { expect };
 
-export const EMAIL_DOMAIN = `${process.env.E2E_RUN_ID}.test`;
+// The server really checks the domain, so it must be a real one. Gmail names have at most 30
+// characters and these have 45, so an address here can never belong to anyone.
+export const EMAIL_PREFIX = `${process.env.E2E_RUN_ID}.`;
+export const newEmail = () => `${EMAIL_PREFIX}${randomBytes(4).toString("hex")}@gmail.com`;
 export const PASSWORD = "correct horse battery";
-export const newEmail = () => `${randomUUID()}@${EMAIL_DOMAIN}`;
 
 // The fake AI finds Python and SQL in this CV, but not Docker and Excel: a score of 50.
 export const CV = `I use Python and SQL every day. ${"More about my work. ".repeat(5)}`;

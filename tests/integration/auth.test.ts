@@ -45,6 +45,19 @@ describe("sign up", () => {
     expect(browser.cookies.has(SESSION_COOKIE)).toBe(false);
   });
 
+  it("refuses an address that can't receive email", async () => {
+    const browser = new Browser();
+    const email = "nimal@example.com";
+    const response = await browser.send(signup, {
+      body: { name: "Nimal", email, password: PASSWORD },
+    });
+    expect(response.status).toBe(400);
+    const { error } = await response.json();
+    expect(Object.keys(error.fields)).toEqual(["email"]);
+    expect(browser.cookies.has(SESSION_COOKIE)).toBe(false);
+    expect(await db.$count(users, eq(users.email, email))).toBe(0);
+  });
+
   it("creates one account when the form is sent twice at the same moment", async () => {
     const browser = new Browser();
     const body = { name: "Twice", email: newEmail(), password: PASSWORD };

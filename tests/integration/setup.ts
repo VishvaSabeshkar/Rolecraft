@@ -8,6 +8,11 @@ import { TEST_EMAIL_DOMAIN, usedIps } from "./browser";
 assertTestDatabase();
 
 vi.mock("next/headers", async () => ({ cookies: (await import("./browser")).cookies }));
+// Test accounts use a made-up domain, so no real DNS here. example.com plays the domain that
+// can't receive email. The real check has its own unit test.
+vi.mock("@/lib/security/email-domain", () => ({
+  canReceiveEmail: async (email: string) => !email.endsWith("@example.com"),
+}));
 
 // Refused requests log a warning. That's expected here, so keep the test output readable.
 // Unexpected errors use console.error and stay visible.

@@ -5,6 +5,7 @@ import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { SESSION_COOKIE, verifySessionToken, type Session } from "@/lib/auth/session";
 import { findUserByEmail, findUserById, insertUser } from "@/lib/db/queries/users";
 import { AppError } from "@/lib/errors";
+import { canReceiveEmail } from "@/lib/security/email-domain";
 import { hashIp } from "@/lib/security/hmac";
 import { forgiveAttempt, startAttempt } from "@/lib/security/rate-limit";
 import type { LoginInput, SignupInput } from "@/lib/validation/auth";
@@ -24,6 +25,13 @@ function toAuthResult(row: PublicUser & { tokenVersion: number }): AuthResult {
 export async function signup(input: SignupInput, ip: string): Promise<AuthResult> {
   // Every signup counts, even a failed one: it also slows down checking which emails exist.
   await startAttempt({ kind: "signup", ipHash: hashIp(ip) });
+
+  if (!(await canReceiveEmail(input.email))) {
+    const message = "This address can't receive email. Check the part after the @.";
+    throw new AppError("VALIDATION_ERROR", 400, message, {
+      details: { fields: { email: message } },
+    });
+  }
 
   const passwordHash = await hashPassword(input.password);
   const created = await insertUser({ name: input.name, email: input.email, passwordHash });
