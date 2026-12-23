@@ -1,138 +1,186 @@
-# RoleCraft: CV and Job Description Matching
+# RoleCraft: CV and job description matching
 
 ## Overview
 
-RoleCraft is a web application that evaluates how well a candidate's CV matches a specific job description. The user pastes both texts, and the system returns a match score (0–100), the skills that match, the skills that are missing, and three targeted recommendations to tailor the CV for the role.
+RoleCraft compares a CV with a job description. You paste both texts, and it returns a match score from 0 to 100, the skills that match, the skills that are missing and three tips for tailoring the CV to that job.
 
-The analysis is performed by a large language model (Google Gemini). Its output is validated against a strict schema before it is shown or stored. Each result is saved to the user's history and can be shared through a signed, revocable read-only link.
+Google Gemini does the analysis. The app checks each answer against a fixed schema before showing or saving it. Results go into a private history, and the owner can share one through a signed, read-only link and turn that link off later.
 
-The system is built as a lightweight full-stack application with a focus on security, performance and search visibility.
+RoleCraft is a portfolio project. It gives guidance to job seekers and is not meant for screening candidates.
 
-## Key Features
+Live application: https://rolecraft-cv.vercel.app
 
-- CV and job description analysis with a 0–100 match score
-- Identification of matched and missing skills
-- Three actionable recommendations per analysis
-- User accounts with secure session-based authentication
-- Analysis history, visible only to its owner
-- Shareable reports using HMAC-signed links that can be revoked
-- Server-enforced daily usage limit per user, plus a global daily cap
-- Account management: password change and full account deletion
-- Privacy by design: the raw CV and job description text is never stored
+## Key features
 
-## System Architecture
+- Match score, matched and missing skills, and three tips for each analysis
+- CV import from Word (.docx) files. The file is read in the browser and never uploaded
+- History with search and a chart of past scores
+- Read-only share links that can be turned off
+- Account page for changing the name or password, logging out other devices, downloading data and deleting the account
+- Limit of two analyses per user per day, plus a daily cap for the whole site
+- 3D landing page, with a 2D version for phones and slower computers
+- CI/CD pipeline that tests every push
+- Search engine optimization for the public landing page
 
-RoleCraft is a layered modular monolith: one Next.js application serves the frontend and backend and is deployed serverless on Vercel.
+## Tools and technologies
+
+| Area                 | Tools                                                 |
+| -------------------- | ----------------------------------------------------- |
+| Frontend             | Next.js (App Router), React, TypeScript, Tailwind CSS |
+| 3D landing page      | three.js, React Three Fiber                           |
+| Backend              | Next.js API routes, Zod, Google Gemini API            |
+| Database             | PostgreSQL on Neon, Drizzle ORM                       |
+| Login and signatures | bcryptjs, jose (JWT), Node.js crypto (HMAC)           |
+| Testing              | Vitest, Playwright                                    |
+| CI/CD and hosting    | GitHub Actions, Vercel                                |
+
+## System architecture
+
+One Next.js application serves both the pages and the API. It runs as serverless functions on Vercel.
 
 ```
 Browser ──HTTPS──▶ Next.js on Vercel
-                    ├─ Pages (React Server and Client Components)
-                    ├─ Middleware (session verification for private routes)
-                    └─ API routes (write operations)
-                          ├─▶ PostgreSQL (Neon) via Drizzle ORM
-                          └─▶ Google Gemini API
+                    ├─ Pages       (server and client components)
+                    ├─ proxy.ts    (redirects logged-out visitors)
+                    └─ API routes  (all write operations)
+                          └─ Services
+                                ├─▶ PostgreSQL (Neon)
+                                └─▶ Google Gemini API
 ```
 
-| Layer        | Responsibility                                                             |
-| ------------ | -------------------------------------------------------------------------- |
-| Presentation | Pages and UI components; no direct database or secret access on the client |
-| API          | Input validation, authentication and error mapping                         |
-| Service      | Business logic (auth, analysis, sharing, usage limits)                     |
-| Data         | Database schema and queries                                                |
+The code is split into four layers:
 
-## Analysis Flow
+| Layer        | Location              | What it does                                 |
+| ------------ | --------------------- | -------------------------------------------- |
+| Presentation | `app/`, `components/` | Pages and user interface                     |
+| API          | `app/api/`            | Checks the origin, the session and the input |
+| Service      | `lib/services/`       | Rules for accounts, analyses and share links |
+| Data         | `lib/db/`             | Database schema and queries                  |
 
-1. **Request validation**: The request origin, session and body size are checked, and the input is validated with Zod.
-2. **Usage reservation**: A daily usage slot is reserved atomically for the user and against the global cap.
-3. **AI analysis**: The CV and job description are sent to Gemini in JSON mode with a fixed time limit and one retry.
-4. **Output validation**: The model response is validated against a strict schema. Invalid output is rejected.
-5. **Persistence**: Only the structured result and job title are stored. If the AI call fails, the usage slot is released.
+## How an analysis works
 
-## Security
+1. The API checks where the request came from, the user's session and the size of the request. Zod validates the text.
+2. One analysis is reserved from the user's daily limit and from the site-wide cap.
+3. The CV and job description are sent to Gemini, which must answer in JSON. The time limit is 45 seconds, retry included.
+4. The answer is checked against the schema. If it is invalid, the app asks once more and then gives up.
+5. The job title and the result are saved. If the analysis fails, the user gets the reserved analysis back.
 
-- Passwords hashed with bcrypt (cost factor 12)
-- JWT sessions in `httpOnly` cookies, revocable server-side through a token version
-- HMAC-SHA256 signed share links verified with a timing-safe comparison
-- Database-backed rate limiting on login, signup and password re-entry
-- Origin checks on all write requests
-- Content Security Policy, HSTS and other security headers
-- Schema validation on all user input and on all AI output
-- Data retention policy: analyses deleted after 12 months
+## Security and privacy
 
-## Tech Stack
+- Passwords are hashed with bcrypt at cost factor 12.
+- Sessions are JWTs in `httpOnly` cookies. Changing the password logs out every other device.
+- Share links are signed with HMAC-SHA256 and checked with a timing-safe comparison.
+- Login, signup and password confirmation allow five attempts before a temporary block.
+- Write requests from other websites are refused.
+- Every response carries a Content Security Policy, HSTS and other security headers.
 
-**Frontend**
+RoleCraft does not store the text of the CV or the job description. Saved analyses are deleted after 12 months. Gemini runs on its free plan, so Google's own terms apply to the text it receives. The [privacy page](https://rolecraft-cv.vercel.app/privacy) explains this to users.
 
-- Next.js (App Router), React, TypeScript
-- Tailwind CSS
-- three.js and React Three Fiber (landing page)
+## Testing
 
-**Backend**
+| Type        | Tool       | Tests | What they cover                            |
+| ----------- | ---------- | ----- | ------------------------------------------ |
+| Unit        | Vitest     | 126   | Validation, security code and AI answers   |
+| Integration | Vitest     | 53    | API routes with a real PostgreSQL database |
+| End-to-end  | Playwright | 23    | Full user journeys in Chromium             |
 
-- Next.js API routes (Node.js runtime)
-- Zod
+The tests use a fake AI provider, so they never spend the Gemini quota.
 
-**Database**
+They also found a real security bug. When the database was slow, login attempts sent at the same moment could pass the limit of five. Attempts for the same account now wait for each other through a PostgreSQL advisory lock, and a test covers the case.
 
-- PostgreSQL (Neon)
-- Drizzle ORM and drizzle-kit
+## CI/CD pipeline
 
-**Authentication and Security**
+GitHub Actions runs two jobs on every push. Together they take about four minutes.
 
-- bcryptjs, jose (JWT), Node.js crypto (HMAC)
+```
+Push to GitHub
+   │
+   ▼
+Job 1: Code check and build
+   dependency audit → types → lint → formatting → unit tests → production build
+   │
+   ▼
+Job 2: API and browser tests
+   test database migrations → integration tests → end-to-end tests
+   │
+   ▼
+Vercel production release (main branch)
+```
 
-**AI**
+Job 2 starts only if job 1 passes. Vercel builds each push to `main` and is set to wait for both jobs before the new version goes live. Until then, visitors keep using the previous version.
 
-- Google Gemini API (`@google/genai`)
+The pipeline has its own Neon database branch, so tests never touch development or production data. If a browser test fails, its report can be downloaded from GitHub for seven days.
 
-**Testing and Deployment**
+## Search engine optimization (SEO)
 
-- Vitest, Playwright
-- GitHub Actions
-- Vercel
+The landing page scored 100 for SEO in Google PageSpeed Insights, on mobile and desktop (22 December 2026).
 
-## Getting Started
+- The page is static, so its full text is in the HTML before any JavaScript runs.
+- The title, description and headings use phrases that people search for, such as "resume match score" and "missing skills in your CV".
+- A canonical URL makes variations of the address count as one page.
+- The app generates its own `sitemap.xml` and `robots.txt`.
+- Shared links show a preview with a title, a description and a 1200×630 image.
 
-### Prerequisites
+Only the landing page should appear in search results. Private pages, login, signup and shared reports are marked `noindex`, and browser tests check this on every push.
 
-- Node.js (LTS)
-- A Neon PostgreSQL database
-- A Google AI Studio API key
+## How to run
 
-### Installation
+You need Node.js 26, a [Neon](https://neon.com) PostgreSQL database and a [Google AI Studio](https://aistudio.google.com) API key.
+
+Clone the repository and install the packages:
 
 ```bash
-git clone https://github.com/<your-username>/rolecraft.git
-cd rolecraft
+git clone https://github.com/VishvaSabeshkar/Rolecraft.git
+cd Rolecraft
 npm install
-cp .env.example .env.local
+```
+
+Copy `.env.example` to a new file named `.env.local` and fill in the values:
+
+| Variable           | Value                                                        |
+| ------------------ | ------------------------------------------------------------ |
+| `DATABASE_URL`     | Neon connection string, ending in `sslmode=require`          |
+| `JWT_SECRET`       | Secret for signing sessions                                  |
+| `HMAC_SECRET`      | Secret for signing share links                               |
+| `GEMINI_API_KEY`   | Google AI Studio API key                                     |
+| `GEMINI_MODEL`     | Gemini model name, for example `gemini-3.5-flash-lite`       |
+| `APP_URL`          | Address of the app, `http://localhost:3000` on your computer |
+| `GLOBAL_DAILY_CAP` | Maximum analyses per day for all users together              |
+| `AI_PROVIDER`      | `gemini`, or `mock` to run without calling Gemini            |
+
+The two secrets must be different. Run this command once for each:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+Create the database tables and start the app:
+
+```bash
 npm run db:migrate
 npm run dev
 ```
 
-The application runs at `http://localhost:3000`.
+It runs at `http://localhost:3000`.
 
-### Environment Variables
+### Running the tests
 
-| Variable           | Description                               |
-| ------------------ | ----------------------------------------- |
-| `DATABASE_URL`     | Neon PostgreSQL connection string         |
-| `JWT_SECRET`       | Secret for signing session tokens         |
-| `HMAC_SECRET`      | Secret for signing share links            |
-| `GEMINI_API_KEY`   | Google Gemini API key                     |
-| `GEMINI_MODEL`     | Gemini model name                         |
-| `APP_URL`          | Public URL of the application             |
-| `GLOBAL_DAILY_CAP` | Maximum analyses per day across all users |
+The unit tests need no setup:
 
+```bash
+npm test
+```
 
-## Disclaimer
+The other tests need a separate, empty database. Put its `DATABASE_URL` in a file named `.env.test.local`, then run:
 
-RoleCraft is a portfolio project. Results are AI-generated guidance and should not be treated as a hiring decision or professional career advice.
+```bash
+npm run db:migrate:test
+npx playwright install chromium
+npm run test:integration
+npm run test:e2e
+```
 
-## Author
+## Limitations
 
-**Sabeshkar S R**
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
+- The results come from an AI model and can be incomplete or wrong. They are not career advice.
+- The pricing plans in the app are a demo. No payments are processed.
