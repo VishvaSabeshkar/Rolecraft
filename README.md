@@ -10,7 +10,7 @@ RoleCraft is a portfolio project. It gives guidance to job seekers and is not me
 
 Live application: https://rolecraft-cv.vercel.app
 
-System documentation: [RoleCraft-Documentation.pdf](RoleCraft-Documentation.pdf)
+System documentation: [RoleCraft Documentation.pdf](RoleCraft Documentation.pdf)
 
 ## Key features
 
