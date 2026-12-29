@@ -10,6 +10,8 @@ RoleCraft is a portfolio project. It gives guidance to job seekers and is not me
 
 Live application: https://rolecraft-cv.vercel.app
 
+System documentation: [RoleCraft-Documentation.pdf](RoleCraft-Documentation.pdf)
+
 ## Key features
 
 - Match score, matched and missing skills, and three tips for each analysis
