@@ -1,5 +1,9 @@
 # RoleCraft: CV and job description matching
 
+[![CI](https://github.com/VishvaSabeshkar/Rolecraft/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/VishvaSabeshkar/Rolecraft/actions/workflows/ci.yml)
+[![Live site](https://img.shields.io/badge/live-rolecraft--cv-10B981)](https://rolecraft-cv.vercel.app)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 ## Overview
 
 RoleCraft compares a CV with a job description. You paste both texts, and it returns a match score from 0 to 100, the skills that match, the skills that are missing and three tips for tailoring the CV to that job.
